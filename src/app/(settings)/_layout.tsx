@@ -17,6 +17,7 @@ export default function SettingsLayout() {
     >
       <Stack.Screen name="index" options={{ title: t('settings.title'), headerShown: false }} />
       <Stack.Screen name="hourly-rates" options={{ title: t('settings.pricing_title') }} />
+      <Stack.Screen name="about" options={{ title: t('settings.about_title') }} />
     </Stack>
   );
 }

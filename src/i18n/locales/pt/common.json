@@ -116,6 +116,11 @@
     "reset_data": "Restaurar Dados",
     "reset_confirm_title": "Restaurar banco de dados?",
     "reset_confirm_message": "Todos os projetos, estimativas e configurações serão perdidos. Esta ação não pode ser desfeita.",
-    "reset_confirm_button": "Restaurar"
+    "reset_confirm_button": "Restaurar",
+    "about_title": "Sobre",
+    "developer": "Desenvolvedor",
+    "portfolio": "Portfólio",
+    "github": "GitHub",
+    "linkedin": "LinkedIn"
   }
 }

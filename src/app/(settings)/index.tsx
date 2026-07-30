@@ -5,7 +5,7 @@ import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Sun, Translate, CurrencyCircleDollar, CaretRight, Trash } from 'phosphor-react-native';
+import { Sun, Translate, CurrencyCircleDollar, CaretRight, Trash, User } from 'phosphor-react-native';
 
 import { Spacing } from '@/constants/theme';
 import { useTheme, useStyles } from '@/theme';
@@ -86,6 +86,14 @@ export default function SettingsScreen() {
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two }}>
             <CurrencyCircleDollar color={theme.text} size={20} />
             <Text style={styles.linkLabel}>{t('settings.pricing_title')}</Text>
+          </View>
+          <CaretRight color={theme.textSecondary} size={20} />
+        </Pressable>
+
+        <Pressable style={styles.linkRow} onPress={() => router.navigate('/(settings)/about')}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two }}>
+            <User color={theme.text} size={20} />
+            <Text style={styles.linkLabel}>{t('settings.about_title')}</Text>
           </View>
           <CaretRight color={theme.textSecondary} size={20} />
         </Pressable>

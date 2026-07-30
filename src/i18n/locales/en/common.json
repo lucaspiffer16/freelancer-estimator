@@ -116,6 +116,11 @@
     "reset_data": "Reset Data",
     "reset_confirm_title": "Reset database?",
     "reset_confirm_message": "All projects, estimates, and settings will be lost. This action cannot be undone.",
-    "reset_confirm_button": "Reset"
+    "reset_confirm_button": "Reset",
+    "about_title": "About",
+    "developer": "Developer",
+    "portfolio": "Portfolio",
+    "github": "GitHub",
+    "linkedin": "LinkedIn"
   }
 }
