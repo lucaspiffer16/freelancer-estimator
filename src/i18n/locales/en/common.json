@@ -111,6 +111,7 @@
     "dark": "Dark",
     "portuguese": "Português",
     "english": "English",
+    "data_section": "Data",
     "reset_data": "Reset Data",
     "reset_confirm_title": "Reset database?",
     "reset_confirm_message": "All projects, estimates, and settings will be lost. This action cannot be undone.",

@@ -126,7 +126,7 @@ export default function SettingsScreen() {
 
         <View style={styles.sectionHeader}>
           <Trash color={theme.error} size={20} />
-          <Text style={[styles.sectionTitle, { color: theme.error }]}>{t('settings.reset_data')}</Text>
+          <Text style={[styles.sectionTitle, { color: theme.error }]}>{t('settings.data_section')}</Text>
         </View>
         <Pressable style={styles.row} onPress={() => setShowResetDialog(true)}>
           <Text style={[styles.rowLabel, { color: theme.error }]}>{t('settings.reset_data')}</Text>
