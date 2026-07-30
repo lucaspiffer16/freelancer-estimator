@@ -36,7 +36,7 @@ export default function AboutScreen() {
       borderBottomColor: t.border,
     },
     linkText: { fontSize: 16, color: t.primary, flex: 1 },
-    linkIcon: { width: 24, alignItems: 'center' as const },
+    linkIcon: { width: 24, height: 22, alignItems: 'center' as const, justifyContent: 'center' as const },
   }));
 
   return (
