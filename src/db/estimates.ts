@@ -79,6 +79,7 @@ export function useCreateEstimateVersion() {
     },
     onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['estimates', variables.project_id] });
+      queryClient.invalidateQueries({ queryKey: ['projects', variables.project_id] });
       queryClient.invalidateQueries({ queryKey: ['dashboard'] });
     },
   });
@@ -105,6 +106,7 @@ export function useSaveFeatures() {
   return useMutation({
     mutationFn: async (params: {
       estimate_version_id: number;
+      project_id: number;
       features: Array<{ name: string; hours: number; complexity: Complexity }>;
     }) => {
       await db.runAsync('DELETE FROM estimate_features WHERE estimate_version_id = ?', params.estimate_version_id);
@@ -123,6 +125,9 @@ export function useSaveFeatures() {
     },
     onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['features', variables.estimate_version_id] });
+      queryClient.invalidateQueries({ queryKey: ['estimates', variables.project_id] });
+      queryClient.invalidateQueries({ queryKey: ['estimates', 'version', variables.estimate_version_id] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] });
     },
   });
 }
@@ -148,6 +153,7 @@ export function useUpsertRiskResponses() {
   return useMutation({
     mutationFn: async (params: {
       estimate_version_id: number;
+      project_id: number;
       scope_clarity: number;
       tech_familiarity: number;
       deadline_pressure: number;
@@ -175,6 +181,9 @@ export function useUpsertRiskResponses() {
     },
     onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['risk', variables.estimate_version_id] });
+      queryClient.invalidateQueries({ queryKey: ['estimates', variables.project_id] });
+      queryClient.invalidateQueries({ queryKey: ['estimates', 'version', variables.estimate_version_id] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] });
     },
   });
 }

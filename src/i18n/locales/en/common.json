@@ -12,7 +12,8 @@
     "error": "Error",
     "confirm": "Confirm",
     "search": "Search",
-    "no_results": "No results found"
+    "no_results": "No results found",
+    "copy": "Copy"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -76,10 +77,10 @@
     "neutral": "Neutral",
     "unfavorable": "Unfavorable",
     "very_unfavorable": "Very Unfavorable",
-    "low": "Low Risk",
-    "medium": "Medium Risk",
-    "high": "High Risk",
-    "critical": "Critical Risk"
+    "low": "Low",
+    "medium": "Medium",
+    "high": "High",
+    "critical": "Critical"
   },
   "history": {
     "title": "History",

@@ -3,7 +3,7 @@ import { View, Text, TextInput, Pressable, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams, useNavigation } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Calculator, PlusCircle, FloppyDisk, X } from 'phosphor-react-native';
+import { Calculator, PlusCircle, FloppyDisk, X, ShareNetwork, FileCsv, Copy } from 'phosphor-react-native';
 
 import { Spacing } from '@/constants/theme';
 import { useStyles, useTheme } from '@/theme';
@@ -17,7 +17,11 @@ import {
   useFeatures,
   useRiskResponses,
 } from '@/db/estimates';
-import { calculateEstimate, assessRisk, resolveBufferForRiskLevel } from '@/engine';
+import { calculateEstimate, assessRisk, resolveBufferForRiskLevel, formatCSV, formatText, formatHTML } from '@/engine';
+import * as Print from 'expo-print';
+import * as Sharing from 'expo-sharing';
+import * as Clipboard from 'expo-clipboard';
+import { File, Paths } from 'expo-file-system';
 import type { Complexity } from '@/types';
 import { CURRENCY_SYMBOLS } from '@/types';
 
@@ -191,6 +195,18 @@ export default function EstimateScreen() {
       marginTop: Spacing.three,
     },
     saveButtonText: { color: '#FFFFFF', fontSize: 16, fontWeight: '600' },
+    exportButton: {
+      paddingVertical: 10,
+      borderRadius: 8,
+      borderWidth: 1,
+      borderColor: t.border,
+      alignItems: 'center',
+      flexDirection: 'row',
+      justifyContent: 'center',
+      gap: Spacing.one,
+      backgroundColor: t.surface,
+    },
+    exportButtonText: { fontSize: 13, color: t.textSecondary, fontWeight: '500' },
   }));
 
   const complexityOptions: Complexity[] = ['low', 'medium', 'high'];
@@ -266,16 +282,57 @@ export default function EstimateScreen() {
     const validFeatures = features.filter((f) => f.name.trim() && Number(f.hours) > 0);
     await saveFeatures.mutateAsync({
       estimate_version_id: versionId,
+      project_id: Number(projectId),
       features: validFeatures.map((f) => ({ name: f.name.trim(), hours: Number(f.hours), complexity: f.complexity })),
     });
 
     await upsertRisk.mutateAsync({
       estimate_version_id: versionId,
+      project_id: Number(projectId),
       ...risk,
       overall_risk_score: assessRisk(risk).overall_risk_score,
     });
 
     router.back();
+  };
+
+  const buildExportInput = () => {
+    const validFeatures = features.filter((f) => f.name.trim() && Number(f.hours) > 0);
+    return {
+      projectName: project?.name ?? '',
+      clientName: project?.client_name ?? '',
+      features: validFeatures.map((f) => ({ name: f.name.trim(), hours: Number(f.hours), complexity: f.complexity as Complexity })),
+      result: result!,
+      currency: project?.currency ?? 'USD',
+      riskFactors: risk,
+    };
+  };
+
+  const handleExportCSV = async () => {
+    const input = buildExportInput();
+    const csv = formatCSV(input);
+    const fileName = `estimativa-${(project?.name ?? 'export').replace(/\s+/g, '_')}.csv`;
+    const file = new File(Paths.cache, fileName);
+    file.create({ overwrite: true });
+    file.write(csv);
+    if (await Sharing.isAvailableAsync()) {
+      await Sharing.shareAsync(file.uri, { mimeType: 'text/csv' });
+    }
+  };
+
+  const handleExportPDF = async () => {
+    const input = buildExportInput();
+    const html = formatHTML(input);
+    const { uri } = await Print.printToFileAsync({ html });
+    if (await Sharing.isAvailableAsync()) {
+      await Sharing.shareAsync(uri, { mimeType: 'application/pdf' });
+    }
+  };
+
+  const handleCopyResult = async () => {
+    const input = buildExportInput();
+    const text = formatText(input);
+    await Clipboard.setStringAsync(text);
   };
 
   const riskFactors = [
@@ -408,7 +465,7 @@ export default function EstimateScreen() {
             </View>
             <View style={styles.resultRow}>
               <Text style={styles.resultLabel}>{t('estimate.risk_level')}</Text>
-              <Text style={styles.resultValue}>{result.risk_level}</Text>
+              <Text style={styles.resultValue}>{t(`risk.${result.risk_level}`)}</Text>
             </View>
 
             <Pressable style={styles.saveButton} onPress={handleSave}>
@@ -417,6 +474,21 @@ export default function EstimateScreen() {
                 <Text style={styles.saveButtonText}>{t('estimate.save_estimate')}</Text>
               </View>
             </Pressable>
+
+            <View style={{ flexDirection: 'row', gap: Spacing.two, marginTop: Spacing.three }}>
+              <Pressable style={[styles.exportButton, { flex: 1 }]} onPress={handleExportCSV}>
+                <FileCsv color={theme.textSecondary} size={18} />
+                <Text style={styles.exportButtonText}>CSV</Text>
+              </Pressable>
+              <Pressable style={[styles.exportButton, { flex: 1 }]} onPress={handleExportPDF}>
+                <ShareNetwork color={theme.textSecondary} size={18} />
+                <Text style={styles.exportButtonText}>PDF</Text>
+              </Pressable>
+              <Pressable style={[styles.exportButton, { flex: 1 }]} onPress={handleCopyResult}>
+                <Copy color={theme.textSecondary} size={18} />
+                <Text style={styles.exportButtonText}>{t('common.copy')}</Text>
+              </Pressable>
+            </View>
           </View>
         )}
       </ScrollView>

@@ -75,10 +75,20 @@ export function useDeleteProject() {
 
   return useMutation({
     mutationFn: async (id: number) => {
+      const versions = await db.getAllAsync<{ id: number }>(
+        'SELECT id FROM estimate_versions WHERE project_id = ?', id
+      );
       await db.runAsync('DELETE FROM projects WHERE id = ?', id);
+      return versions.map(v => v.id);
     },
-    onSuccess: () => {
+    onSuccess: (versionIds, projectId) => {
       queryClient.invalidateQueries({ queryKey: ['projects'] });
+      queryClient.removeQueries({ queryKey: ['projects', projectId] });
+      queryClient.removeQueries({ queryKey: ['estimates', projectId] });
+      for (const vid of versionIds) {
+        queryClient.removeQueries({ queryKey: ['features', vid] });
+        queryClient.removeQueries({ queryKey: ['risk', vid] });
+      }
       queryClient.invalidateQueries({ queryKey: ['dashboard'] });
     },
   });

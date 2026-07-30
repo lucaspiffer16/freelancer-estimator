@@ -12,7 +12,8 @@
     "error": "Erro",
     "confirm": "Confirmar",
     "search": "Buscar",
-    "no_results": "Nenhum resultado encontrado"
+    "no_results": "Nenhum resultado encontrado",
+    "copy": "Copiar"
   },
   "dashboard": {
     "title": "Painel",
@@ -76,10 +77,10 @@
     "neutral": "Neutro",
     "unfavorable": "Desfavorável",
     "very_unfavorable": "Muito Desfavorável",
-    "low": "Risco Baixo",
-    "medium": "Risco Médio",
-    "high": "Risco Alto",
-    "critical": "Risco Crítico"
+    "low": "Baixo",
+    "medium": "Médio",
+    "high": "Alto",
+    "critical": "Crítico"
   },
   "history": {
     "title": "Histórico",

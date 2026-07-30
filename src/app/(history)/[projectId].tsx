@@ -98,7 +98,7 @@ export default function ProjectDetailScreen() {
           <View style={styles.versionRow}>
             <Text style={styles.versionValue}>{sym}{Math.round(latestVersion.recommended_value)}</Text>
             <Text style={styles.versionMeta}>
-              {t('estimate.risk_level')}: {latestVersion.risk_level} · {latestVersion.total_hours.toFixed(1)}h
+              {t('estimate.risk_level')}: {t(`risk.${latestVersion.risk_level}`)} · {latestVersion.total_hours.toFixed(1)}h
             </Text>
           </View>
         ) : (
