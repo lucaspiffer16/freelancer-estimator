@@ -1,18 +1,46 @@
 import { migrateDbIfNeeded } from './migration';
 
-function mockDb() {
-  const tables: Record<string, string[]> = {};
-  let version = 0;
+interface MockColumn {
+  name: string;
+  type: string;
+  notnull: boolean;
+  dflt_value: string | null;
+  pk: number;
+}
 
-  return {
+function mockDb() {
+  let version = 0;
+  let tables: Record<string, string[]> = {};
+
+  const db = {
     getFirstAsync: async <T>(sql: string): Promise<T | null> => {
-      if (sql === 'PRAGMA user_version') return { user_version: version } as T;
+      if (sql.startsWith('PRAGMA user_version')) {
+        return { user_version: version } as T;
+      }
       return null;
     },
+    getAllAsync: async <T>(sql: string): Promise<T[]> => {
+      const match = sql.match(/PRAGMA table_info\((\w+)\)/);
+      if (match) {
+        const tableName = match[1];
+        const cols = tables[tableName] ?? [];
+        return cols.map((name) => ({
+          name,
+          type: 'TEXT',
+          notnull: 0,
+          dflt_value: null,
+          pk: 0,
+        })) as T[];
+      }
+      return [];
+    },
     execAsync: async (sql: string) => {
-      if (sql.includes('user_version =')) {
-        const match = sql.match(/user_version = (\d+)/);
-        if (match) version = Number(match[1]);
+      if (sql.includes('PRAGMA user_version =')) {
+        const m = sql.match(/user_version = (\d+)/);
+        if (m) version = Number(m[1]);
+        return;
+      }
+      if (sql.includes('PRAGMA journal_mode') || sql.includes('PRAGMA foreign_keys')) {
         return;
       }
       if (sql.includes('CREATE TABLE IF NOT EXISTS projects')) {
@@ -21,17 +49,46 @@ function mockDb() {
           tables.projects.push('currency');
         }
       }
+      if (sql.includes('CREATE TABLE IF NOT EXISTS categories')) {
+        tables.categories = ['id', 'name', 'usages'];
+      }
+      if (sql.includes('CREATE TABLE IF NOT EXISTS estimate_versions')) {
+        tables.estimate_versions = ['id', 'project_id'];
+      }
+      if (sql.includes('CREATE TABLE IF NOT EXISTS estimate_features')) {
+        tables.estimate_features = ['id', 'estimate_version_id'];
+      }
+      if (sql.includes('CREATE TABLE IF NOT EXISTS risk_factor_responses')) {
+        tables.risk_factor_responses = ['id', 'estimate_version_id'];
+      }
+      if (sql.includes('CREATE TABLE IF NOT EXISTS settings')) {
+        tables.settings = ['key', 'value'];
+      }
+      if (sql.includes('CREATE INDEX')) {
+        return;
+      }
+      if (sql.includes('INSERT OR IGNORE INTO settings')) {
+        return;
+      }
       if (sql.includes('ALTER TABLE projects ADD COLUMN currency')) {
         if (tables.projects && !tables.projects.includes('currency')) {
           tables.projects.push('currency');
         }
       }
     },
-    getAllAsync: async (_sql: string) => [],
-    runAsync: async (_sql: string, ..._params: any[]) => ({ lastInsertRowId: 1 }),
-    getTables: () => tables,
+    runAsync: async (sql: string, ..._params: any[]) => {
+      if (sql.includes('ALTER TABLE projects ADD COLUMN currency')) {
+        if (tables.projects && !tables.projects.includes('currency')) {
+          tables.projects.push('currency');
+        }
+      }
+      return { lastInsertRowId: 1, changes: 1 };
+    },
+    getTables: () => ({ ...tables }),
     getVersion: () => version,
   };
+
+  return db;
 }
 
 describe('migrateDbIfNeeded', () => {
@@ -39,7 +96,23 @@ describe('migrateDbIfNeeded', () => {
     const db = mockDb();
     await migrateDbIfNeeded(db as any);
     expect(db.getTables().projects).toContain('currency');
-    expect(db.getVersion()).toBe(3);
+    expect(db.getVersion()).toBe(4);
+  });
+
+  it('adds currency column when migrating from version 1', async () => {
+    const db = mockDb();
+    db.execAsync('PRAGMA user_version = 1');
+    db.execAsync(`CREATE TABLE IF NOT EXISTS projects (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      client_name TEXT NOT NULL DEFAULT '',
+      category_id INTEGER,
+      created_at INTEGER NOT NULL DEFAULT (strftime('%s', 'now')),
+      updated_at INTEGER NOT NULL DEFAULT (strftime('%s', 'now'))
+    )`);
+    await migrateDbIfNeeded(db as any);
+    expect(db.getTables().projects).toContain('currency');
+    expect(db.getVersion()).toBe(4);
   });
 
   it('adds currency column when migrating from version 2', async () => {
@@ -55,14 +128,47 @@ describe('migrateDbIfNeeded', () => {
     )`);
     await migrateDbIfNeeded(db as any);
     expect(db.getTables().projects).toContain('currency');
-    expect(db.getVersion()).toBe(3);
+    expect(db.getVersion()).toBe(4);
   });
 
-  it('does not re-run migration when already at version 3', async () => {
+  it('adds currency column when migrating from version 3', async () => {
     const db = mockDb();
     db.execAsync('PRAGMA user_version = 3');
+    db.execAsync(`CREATE TABLE IF NOT EXISTS projects (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      client_name TEXT NOT NULL DEFAULT '',
+      category_id INTEGER,
+      created_at INTEGER NOT NULL DEFAULT (strftime('%s', 'now')),
+      updated_at INTEGER NOT NULL DEFAULT (strftime('%s', 'now'))
+    )`);
+    await migrateDbIfNeeded(db as any);
+    expect(db.getTables().projects).toContain('currency');
+    expect(db.getVersion()).toBe(4);
+  });
+
+  it('does not re-run migration when already at version 4', async () => {
+    const db = mockDb();
+    (db as any).execAsync('PRAGMA user_version = 4');
     const tablesBefore = { ...db.getTables() };
     await migrateDbIfNeeded(db as any);
-    expect(db.getVersion()).toBe(3);
+    expect(db.getVersion()).toBe(4);
+  });
+
+  it('skips ALTER TABLE if currency column already exists', async () => {
+    const db = mockDb();
+    db.execAsync('PRAGMA user_version = 1');
+    db.execAsync(`CREATE TABLE IF NOT EXISTS projects (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      client_name TEXT NOT NULL DEFAULT '',
+      category_id INTEGER,
+      currency TEXT NOT NULL DEFAULT 'USD',
+      created_at INTEGER NOT NULL DEFAULT (strftime('%s', 'now')),
+      updated_at INTEGER NOT NULL DEFAULT (strftime('%s', 'now'))
+    )`);
+    await migrateDbIfNeeded(db as any);
+    expect(db.getTables().projects).toContain('currency');
+    expect(db.getVersion()).toBe(4);
   });
 });

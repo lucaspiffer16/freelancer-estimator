@@ -1,6 +1,31 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-const DB_VERSION = 3;
+const DB_VERSION = 4;
+
+async function columnExists(db: SQLiteDatabase, table: string, column: string): Promise<boolean> {
+  const rows = await db.getAllAsync<{ name: string }>(
+    `PRAGMA table_info(${table})`
+  );
+  return rows.some((r) => r.name === column);
+}
+
+async function addCurrencyColumn(db: SQLiteDatabase) {
+  const has = await columnExists(db, 'projects', 'currency');
+  if (has) return;
+  await db.execAsync(`ALTER TABLE projects ADD COLUMN currency TEXT NOT NULL DEFAULT 'USD'`);
+  const confirmed = await columnExists(db, 'projects', 'currency');
+  if (!confirmed) {
+    await db.runAsync(`ALTER TABLE projects ADD COLUMN currency TEXT NOT NULL DEFAULT 'USD'`);
+  }
+}
+
+async function ensureIntegrity(db: SQLiteDatabase) {
+  const rows = await db.getAllAsync<Record<string, string>>('PRAGMA quick_check');
+  const result = rows?.[0];
+  const ok = result && Object.values(result).some((v) => String(v).trim() === 'ok');
+  if (ok) return;
+  await db.execAsync('VACUUM');
+}
 
 export async function migrateDbIfNeeded(db: SQLiteDatabase) {
   const row = await db.getFirstAsync<{ user_version: number }>(
@@ -9,6 +34,8 @@ export async function migrateDbIfNeeded(db: SQLiteDatabase) {
   const currentVersion = row?.user_version ?? 0;
 
   if (currentVersion >= DB_VERSION) return;
+
+  await ensureIntegrity(db);
 
   if (currentVersion === 0) {
     await db.execAsync(`PRAGMA journal_mode = 'wal';`);
@@ -107,11 +134,11 @@ export async function migrateDbIfNeeded(db: SQLiteDatabase) {
   }
 
   if (currentVersion === 1) {
-    await db.execAsync(`ALTER TABLE projects ADD COLUMN currency TEXT NOT NULL DEFAULT 'USD'`);
+    await addCurrencyColumn(db);
   }
 
-  if (currentVersion === 2) {
-    await db.execAsync(`ALTER TABLE projects ADD COLUMN currency TEXT NOT NULL DEFAULT 'USD'`);
+  if (currentVersion === 2 || currentVersion === 3) {
+    await addCurrencyColumn(db);
   }
 
   await db.execAsync(`PRAGMA user_version = ${DB_VERSION}`);
