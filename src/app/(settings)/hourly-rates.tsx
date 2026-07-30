@@ -84,6 +84,7 @@ export default function HourlyRatesScreen() {
               onChangeText={(v) => handleChange(key, v)}
               keyboardType="decimal-pad"
               placeholder="100"
+              placeholderTextColor={theme.textSecondary}
             />
           </View>
         ))}
@@ -98,6 +99,7 @@ export default function HourlyRatesScreen() {
               onChangeText={(v) => handleChange(key, v)}
               keyboardType="decimal-pad"
               placeholder="0.0"
+              placeholderTextColor={theme.textSecondary}
             />
           </View>
         ))}
@@ -112,6 +114,7 @@ export default function HourlyRatesScreen() {
               onChangeText={(v) => handleChange(key, v)}
               keyboardType="decimal-pad"
               placeholder={placeholder}
+              placeholderTextColor={theme.textSecondary}
             />
           </View>
         ))}
