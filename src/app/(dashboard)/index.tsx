@@ -1,11 +1,13 @@
-import { View, Text, FlatList, Pressable, StyleSheet } from 'react-native';
+import { View, Text, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Plus, Folder, CurrencyDollar, FolderOpen } from 'phosphor-react-native';
 
+import { Spacing } from '@/constants/theme';
 import { useTheme, useStyles } from '@/theme';
 import { useDashboardStats } from '@/db/dashboard';
+import { CURRENCY_SYMBOLS } from '@/types';
 
 export default function DashboardScreen() {
   const { t } = useTranslation();
@@ -13,35 +15,35 @@ export default function DashboardScreen() {
   const { data: stats, isLoading } = useDashboardStats();
   const styles = useStyles((t) => ({
     container: { flex: 1, backgroundColor: t.background },
-    content: { padding: 16 },
-    title: { fontSize: 28, fontWeight: '700', color: t.text, marginBottom: 24 },
-    statsRow: { flexDirection: 'row', gap: 12, marginBottom: 24 },
+    content: { padding: Spacing.three },
+    title: { fontSize: 28, fontWeight: '700', color: t.text, marginBottom: Spacing.four },
+    statsRow: { flexDirection: 'row', gap: Spacing.three, marginBottom: Spacing.four },
     statCard: {
       flex: 1,
       backgroundColor: t.surface,
       borderRadius: 12,
-      padding: 16,
+      padding: Spacing.three,
       borderWidth: 1,
       borderColor: t.border,
     },
     statValue: { fontSize: 32, fontWeight: '700', color: t.primary },
-    statLabel: { fontSize: 12, color: t.textSecondary, marginTop: 4 },
-    sectionTitle: { fontSize: 18, fontWeight: '600', color: t.text, marginBottom: 12 },
+    statLabel: { fontSize: 12, color: t.textSecondary, marginTop: Spacing.one },
+    sectionTitle: { fontSize: 18, fontWeight: '600', color: t.text, marginBottom: Spacing.three },
     projectRow: {
       flexDirection: 'row',
       justifyContent: 'space-between',
       alignItems: 'center',
-      paddingVertical: 12,
+      paddingVertical: Spacing.three,
       borderBottomWidth: 1,
       borderBottomColor: t.border,
     },
     projectName: { fontSize: 16, color: t.text, fontWeight: '500' },
     projectValue: { fontSize: 16, color: t.primary, fontWeight: '600' },
-    emptyText: { fontSize: 14, color: t.textSecondary, textAlign: 'center', marginTop: 40 },
+    emptyText: { fontSize: 14, color: t.textSecondary, textAlign: 'center', marginTop: Spacing.six },
     fab: {
       position: 'absolute',
-      right: 16,
-      bottom: 16,
+      right: Spacing.three,
+      bottom: Spacing.three,
       width: 56,
       height: 56,
       borderRadius: 28,
@@ -56,6 +58,11 @@ export default function DashboardScreen() {
     },
   }));
 
+  const formatValue = (value: number, currency?: string) => {
+    const sym = CURRENCY_SYMBOLS[currency as keyof typeof CURRENCY_SYMBOLS] ?? '$';
+    return `${sym}${Math.round(value)}`;
+  };
+
   return (
     <SafeAreaView style={styles.container}>
       <View style={[styles.content, { flex: 1 }]}>
@@ -69,7 +76,7 @@ export default function DashboardScreen() {
           <View style={styles.statCard}>
             <CurrencyDollar color={theme.primary} size={24} />
             <Text style={styles.statValue}>
-              {stats?.average_ticket ? `$${Math.round(stats.average_ticket)}` : '-'}
+              {stats?.average_ticket ? formatValue(stats.average_ticket) : '-'}
             </Text>
             <Text style={styles.statLabel}>{t('dashboard.average_ticket')}</Text>
           </View>
@@ -85,10 +92,10 @@ export default function DashboardScreen() {
               onPress={() => router.navigate(`/(history)/${project.id}`)}
             >
               <FolderOpen color={theme.textSecondary} size={20} />
-              <View style={{ flex: 1, marginLeft: 12 }}>
+              <View style={{ flex: 1, marginLeft: Spacing.three }}>
                 <Text style={styles.projectName}>{project.name}</Text>
               </View>
-              <Text style={styles.projectValue}>${Math.round(project.recommended_value)}</Text>
+              <Text style={styles.projectValue}>{formatValue(project.recommended_value, project.currency)}</Text>
             </Pressable>
           ))
         ) : (

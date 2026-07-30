@@ -1,7 +1,7 @@
 import { useSQLiteContext } from 'expo-sqlite';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 
-import type { Project } from '@/types';
+import type { Currency, Project } from '@/types';
 
 export function useProjects() {
   const db = useSQLiteContext();
@@ -30,12 +30,13 @@ export function useCreateProject() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({ name, client_name, category_id }: { name: string; client_name: string; category_id?: number | null }) => {
+    mutationFn: async ({ name, client_name, category_id, currency }: { name: string; client_name: string; category_id?: number | null; currency?: Currency }) => {
       const result = await db.runAsync(
-        'INSERT INTO projects (name, client_name, category_id) VALUES (?, ?, ?)',
+        'INSERT INTO projects (name, client_name, category_id, currency) VALUES (?, ?, ?, ?)',
         name,
         client_name,
-        category_id ?? null
+        category_id ?? null,
+        currency ?? 'USD'
       );
       return result.lastInsertRowId;
     },
@@ -93,10 +94,11 @@ export function useDuplicateProject() {
       if (!project) throw new Error('Project not found');
 
       const newId = await db.runAsync(
-        'INSERT INTO projects (name, client_name, category_id) VALUES (?, ?, ?)',
+        'INSERT INTO projects (name, client_name, category_id, currency) VALUES (?, ?, ?, ?)',
         `${project.name} (cópia)`,
         project.client_name,
-        project.category_id
+        project.category_id,
+        project.currency
       );
 
       return newId.lastInsertRowId;

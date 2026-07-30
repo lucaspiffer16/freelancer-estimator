@@ -1,8 +1,7 @@
 import { useSQLiteContext } from 'expo-sqlite';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 
-import type { EstimateVersion, EstimateFeature, RiskFactorResponses } from '@/types';
-import type { Complexity, RiskLevel } from '@/types';
+import type { EstimateVersion, EstimateFeature, RiskFactorResponses, Complexity, RiskLevel } from '@/types';
 
 export function useEstimateVersions(projectId: number) {
   const db = useSQLiteContext();

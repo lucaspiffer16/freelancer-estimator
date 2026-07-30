@@ -1,6 +1,6 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 
 export async function migrateDbIfNeeded(db: SQLiteDatabase) {
   const row = await db.getFirstAsync<{ user_version: number }>(
@@ -28,6 +28,7 @@ export async function migrateDbIfNeeded(db: SQLiteDatabase) {
         name          TEXT    NOT NULL,
         client_name   TEXT    NOT NULL DEFAULT '',
         category_id   INTEGER,
+        currency      TEXT    NOT NULL DEFAULT 'USD',
         created_at    INTEGER NOT NULL DEFAULT (strftime('%s', 'now')),
         updated_at    INTEGER NOT NULL DEFAULT (strftime('%s', 'now')),
         FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE SET NULL
@@ -103,6 +104,10 @@ export async function migrateDbIfNeeded(db: SQLiteDatabase) {
         ('complexity_medium_mult','1.0'),
         ('complexity_high_mult',  '1.3');
     `);
+  }
+
+  if (currentVersion === 1) {
+    await db.execAsync(`ALTER TABLE projects ADD COLUMN currency TEXT NOT NULL DEFAULT 'USD'`);
   }
 
   await db.execAsync(`PRAGMA user_version = ${DB_VERSION}`);

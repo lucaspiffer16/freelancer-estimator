@@ -31,6 +31,7 @@
     "edit_title": "Editar Projeto",
     "delete_confirm": "Tem certeza que deseja excluir este projeto?",
     "duplicate_confirm": "Duplicar projeto?",
+    "currency": "Moeda",
     "save_success": "Projeto salvo com sucesso",
     "delete_success": "Projeto excluído",
     "version": "Versão {{number}}",

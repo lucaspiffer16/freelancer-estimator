@@ -24,8 +24,8 @@ export function useDashboardStats() {
       );
 
       const recentProjects = await db.getAllAsync<DashboardStats['recent_projects'][0]>(
-        `SELECT p.id, p.name, p.client_name, p.created_at, ev.recommended_value, ev.risk_level
-         FROM projects p
+        `SELECT p.id, p.name, p.client_name, p.currency, p.created_at, ev.recommended_value, ev.risk_level
+          FROM projects p
          INNER JOIN estimate_versions ev ON ev.project_id = p.id
          INNER JOIN (
            SELECT project_id, MAX(version_number) as max_version

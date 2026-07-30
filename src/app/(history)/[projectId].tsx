@@ -1,13 +1,15 @@
 import { useEffect } from 'react';
-import { View, Text, Pressable, ScrollView, Alert, StyleSheet } from 'react-native';
+import { View, Text, Pressable, ScrollView, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams, useNavigation } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { PencilSimpleLine, Copy, TrashSimple } from 'phosphor-react-native';
 
-import { useStyles, useTheme } from '@/theme';
+import { Spacing } from '@/constants/theme';
+import { useStyles } from '@/theme';
 import { useProject, useDeleteProject, useDuplicateProject } from '@/db/projects';
 import { useEstimateVersions } from '@/db/estimates';
+import { CURRENCY_SYMBOLS } from '@/types';
 
 export default function ProjectDetailScreen() {
   const { projectId } = useLocalSearchParams<{ projectId: string }>();
@@ -23,24 +25,25 @@ export default function ProjectDetailScreen() {
       navigation.setOptions({ title: project.name });
     }
   }, [project?.name, navigation]);
+
   const styles = useStyles((t) => ({
     container: { flex: 1, backgroundColor: t.background },
-    content: { padding: 16 },
-    title: { fontSize: 28, fontWeight: '700', color: t.text, marginBottom: 4 },
-    subtitle: { fontSize: 14, color: t.textSecondary, marginBottom: 24 },
-    sectionTitle: { fontSize: 18, fontWeight: '600', color: t.text, marginTop: 24, marginBottom: 12 },
+    content: { padding: Spacing.three },
+    title: { fontSize: 28, fontWeight: '700', color: t.text, marginBottom: Spacing.one },
+    subtitle: { fontSize: 14, color: t.textSecondary, marginBottom: Spacing.four },
+    sectionTitle: { fontSize: 18, fontWeight: '600', color: t.text, marginTop: Spacing.four, marginBottom: Spacing.three },
     versionRow: {
       backgroundColor: t.surface,
       borderRadius: 10,
       padding: 14,
-      marginBottom: 8,
+      marginBottom: Spacing.two,
       borderWidth: 1,
       borderColor: t.border,
     },
     versionValue: { fontSize: 18, fontWeight: '700', color: t.primary },
-    versionMeta: { fontSize: 12, color: t.textSecondary, marginTop: 4 },
-    emptyText: { fontSize: 14, color: t.textSecondary, textAlign: 'center', marginTop: 20 },
-    actionRow: { flexDirection: 'row', gap: 12, marginTop: 32 },
+    versionMeta: { fontSize: 12, color: t.textSecondary, marginTop: Spacing.one },
+    emptyText: { fontSize: 14, color: t.textSecondary, textAlign: 'center', marginTop: Spacing.five },
+    actionRow: { flexDirection: 'row', gap: Spacing.three, marginTop: Spacing.five },
     actionButton: {
       flex: 1,
       paddingVertical: 12,
@@ -48,7 +51,7 @@ export default function ProjectDetailScreen() {
       alignItems: 'center',
       flexDirection: 'row',
       justifyContent: 'center',
-      gap: 6,
+      gap: Spacing.one,
     },
     editButton: { backgroundColor: '#3B82F6' },
     duplicateButton: { backgroundColor: '#8B5CF6' },
@@ -65,6 +68,7 @@ export default function ProjectDetailScreen() {
   }
 
   const latestVersion = versions && versions.length > 0 ? versions[0] : null;
+  const sym = CURRENCY_SYMBOLS[project.currency] ?? '$';
 
   const handleDelete = () => {
     Alert.alert(t('common.confirm'), t('project.delete_confirm'), [
@@ -86,7 +90,7 @@ export default function ProjectDetailScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={styles.container} edges={['left', 'right', 'bottom']}>
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={styles.title}>{project.name}</Text>
         <Text style={styles.subtitle}>{project.client_name}</Text>
@@ -94,7 +98,7 @@ export default function ProjectDetailScreen() {
         <Text style={styles.sectionTitle}>{t('project.version', { number: '' }).trim()}</Text>
         {latestVersion ? (
           <View style={styles.versionRow}>
-            <Text style={styles.versionValue}>${Math.round(latestVersion.recommended_value)}</Text>
+            <Text style={styles.versionValue}>{sym}{Math.round(latestVersion.recommended_value)}</Text>
             <Text style={styles.versionMeta}>
               {t('estimate.risk_level')}: {latestVersion.risk_level} · {latestVersion.total_hours.toFixed(1)}h
             </Text>

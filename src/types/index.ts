@@ -1,6 +1,7 @@
 export type RiskLevel = 'low' | 'medium' | 'high' | 'critical';
 export type Complexity = 'low' | 'medium' | 'high';
 export type ThemeMode = 'light' | 'dark' | 'system';
+export type Currency = 'USD' | 'EUR' | 'GBP' | 'BRL';
 
 export interface Category {
   id: number;
@@ -13,9 +14,17 @@ export interface Project {
   name: string;
   client_name: string;
   category_id: number | null;
+  currency: Currency;
   created_at: number;
   updated_at: number;
 }
+
+export const CURRENCY_SYMBOLS: Record<Currency, string> = {
+  USD: '$',
+  EUR: '€',
+  GBP: '£',
+  BRL: 'R$',
+};
 
 export interface EstimateVersion {
   id: number;
@@ -70,6 +79,7 @@ export interface DashboardStats {
     id: number;
     name: string;
     client_name: string;
+    currency: Currency;
     created_at: number;
     recommended_value: number;
     risk_level: RiskLevel;

@@ -1,13 +1,22 @@
 import { useState, useEffect } from 'react';
-import { View, Text, TextInput, Pressable, StyleSheet } from 'react-native';
+import { View, Text, TextInput, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useNavigation } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { FloppyDisk } from 'phosphor-react-native';
 
+import { Spacing } from '@/constants/theme';
 import { useStyles, useTheme } from '@/theme';
 import { useCreateProject } from '@/db/projects';
 import { useIncrementCategoryUsage, useSearchCategories } from '@/db/categories';
+import type { Currency } from '@/types';
+
+const CURRENCIES: { value: Currency; label: string; symbol: string }[] = [
+  { value: 'USD', label: 'USD ($)', symbol: '$' },
+  { value: 'EUR', label: 'EUR (€)', symbol: '€' },
+  { value: 'GBP', label: 'GBP (£)', symbol: '£' },
+  { value: 'BRL', label: 'BRL (R$)', symbol: 'R$' },
+];
 
 export default function NewProjectScreen() {
   const { t } = useTranslation();
@@ -17,9 +26,11 @@ export default function NewProjectScreen() {
   useEffect(() => {
     navigation.setOptions({ title: t('project.create_title') });
   }, [t, navigation]);
+
   const [name, setName] = useState('');
   const [clientName, setClientName] = useState('');
   const [category, setCategory] = useState('');
+  const [currency, setCurrency] = useState<Currency>('USD');
   const [showSuggestions, setShowSuggestions] = useState(false);
 
   const createProject = useCreateProject();
@@ -28,8 +39,8 @@ export default function NewProjectScreen() {
 
   const styles = useStyles((t) => ({
     container: { flex: 1, backgroundColor: t.background },
-    content: { padding: 16, flex: 1 },
-    label: { fontSize: 14, fontWeight: '600', color: t.text, marginBottom: 6, marginTop: 16 },
+    content: { padding: Spacing.three, flex: 1 },
+    label: { fontSize: 14, fontWeight: '600', color: t.text, marginBottom: Spacing.one, marginTop: Spacing.three },
     input: {
       backgroundColor: t.surface,
       borderWidth: 1,
@@ -46,12 +57,32 @@ export default function NewProjectScreen() {
       borderBottomColor: t.border,
     },
     suggestionText: { fontSize: 14, color: t.text },
+    currencyRow: {
+      flexDirection: 'row',
+      gap: Spacing.two,
+      marginTop: Spacing.one,
+    },
+    currencyOption: {
+      flex: 1,
+      paddingVertical: 10,
+      borderRadius: 8,
+      borderWidth: 1,
+      borderColor: t.border,
+      alignItems: 'center',
+      backgroundColor: t.surface,
+    },
+    currencyOptionActive: {
+      backgroundColor: t.primary,
+      borderColor: t.primary,
+    },
+    currencyText: { fontSize: 13, color: t.text, fontWeight: '500' },
+    currencyTextActive: { color: t.primaryText },
     saveButton: {
       backgroundColor: t.primary,
       paddingVertical: 14,
       borderRadius: 12,
       alignItems: 'center',
-      marginTop: 32,
+      marginTop: Spacing.five,
     },
     saveButtonDisabled: { opacity: 0.5 },
     saveButtonText: { color: t.primaryText, fontSize: 16, fontWeight: '600' },
@@ -62,6 +93,7 @@ export default function NewProjectScreen() {
     const projectId = await createProject.mutateAsync({
       name: name.trim(),
       client_name: clientName.trim(),
+      currency,
     });
     if (category.trim()) {
       await incrementCategory.mutateAsync(category.trim());
@@ -70,7 +102,7 @@ export default function NewProjectScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={styles.container} edges={['left', 'right', 'bottom']}>
       <View style={styles.content}>
         <Text style={styles.label}>{t('project.name')}</Text>
         <TextInput style={styles.input} value={name} onChangeText={setName} placeholder="My Project" placeholderTextColor={theme.textSecondary} />
@@ -86,7 +118,7 @@ export default function NewProjectScreen() {
           placeholderTextColor={theme.textSecondary}
         />
         {showSuggestions && suggestions && suggestions.length > 0 && (
-          <View style={{ borderWidth: 1, borderColor: theme.border, borderRadius: 8, marginTop: 4 }}>
+          <View style={{ borderWidth: 1, borderColor: theme.border, borderRadius: 8, marginTop: Spacing.one }}>
             {suggestions.map((s) => (
               <Pressable
                 key={s.id}
@@ -98,13 +130,35 @@ export default function NewProjectScreen() {
             ))}
           </View>
         )}
+
+        <Text style={styles.label}>{t('project.currency')}</Text>
+        <View style={styles.currencyRow}>
+          {CURRENCIES.map((c) => {
+            const active = currency === c.value;
+            return (
+              <Pressable
+                key={c.value}
+                style={[styles.currencyOption, active && styles.currencyOptionActive]}
+                onPress={() => setCurrency(c.value)}
+              >
+                <Text style={[styles.currencyText, active && styles.currencyTextActive]}>
+                  {c.symbol}
+                </Text>
+                <Text style={[styles.currencyText, active && styles.currencyTextActive]}>
+                  {c.value}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+
         <Pressable
           style={[styles.saveButton, (!name.trim() || createProject.isPending) && styles.saveButtonDisabled]}
           onPress={handleSave}
           disabled={!name.trim() || createProject.isPending}
         >
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <FloppyDisk color="#FFFFFF" size={20} />
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two }}>
+            <FloppyDisk color={theme.primaryText} size={20} />
             <Text style={styles.saveButtonText}>{t('common.save')}</Text>
           </View>
         </Pressable>
