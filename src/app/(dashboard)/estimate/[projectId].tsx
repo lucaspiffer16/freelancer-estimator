@@ -316,7 +316,7 @@ export default function EstimateScreen() {
     file.create({ overwrite: true });
     file.write(csv);
     if (await Sharing.isAvailableAsync()) {
-      await Sharing.shareAsync(file.uri, { mimeType: 'text/csv' });
+      await Sharing.shareAsync(file.contentUri ?? file.uri, { mimeType: 'text/csv' });
     }
   };
 
@@ -324,8 +324,9 @@ export default function EstimateScreen() {
     const input = buildExportInput();
     const html = formatHTML(input);
     const { uri } = await Print.printToFileAsync({ html });
+    const file = new File(uri);
     if (await Sharing.isAvailableAsync()) {
-      await Sharing.shareAsync(uri, { mimeType: 'application/pdf' });
+      await Sharing.shareAsync(file.contentUri ?? file.uri, { mimeType: 'application/pdf' });
     }
   };
 
