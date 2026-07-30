@@ -1,11 +1,11 @@
-import { View, Text, ScrollView } from 'react-native';
+import { View, Text, ScrollView, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { Calculator, Globe, GithubLogo, LinkedinLogo } from 'phosphor-react-native';
+import { openBrowserAsync } from 'expo-web-browser';
 
 import { Spacing } from '@/constants/theme';
 import { useStyles, useTheme } from '@/theme';
-import { ExternalLink } from '@/components/external-link';
 
 const LINKS = [
   { href: 'https://lucaspiffer.netlify.app/', Icon: Globe, labelKey: 'settings.portfolio' },
@@ -56,12 +56,12 @@ export default function AboutScreen() {
           <Text style={styles.name}>Lucas Piffer</Text>
 
           {LINKS.map(({ href, Icon, labelKey }) => (
-            <ExternalLink key={href} href={href} style={styles.linkRow}>
+            <Pressable key={href} style={styles.linkRow} onPress={() => openBrowserAsync(href)}>
               <View style={styles.linkIcon}>
                 <Icon size={20} color={theme.primary} />
               </View>
               <Text style={styles.linkText}>{t(labelKey)}</Text>
-            </ExternalLink>
+            </Pressable>
           ))}
         </View>
       </ScrollView>
