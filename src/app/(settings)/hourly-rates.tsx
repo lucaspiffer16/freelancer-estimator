@@ -19,10 +19,10 @@ const COMPLEXITY_KEYS = [
 ] as const;
 
 const RISK_BUFFER_KEYS = [
-  { key: 'buffer_low', labelKey: 'settings.buffer_low' },
-  { key: 'buffer_medium', labelKey: 'settings.buffer_medium' },
-  { key: 'buffer_high', labelKey: 'settings.buffer_high' },
-  { key: 'buffer_critical', labelKey: 'settings.buffer_critical' },
+  { key: 'buffer_low', labelKey: 'settings.buffer_low', placeholder: '5' },
+  { key: 'buffer_medium', labelKey: 'settings.buffer_medium', placeholder: '15' },
+  { key: 'buffer_high', labelKey: 'settings.buffer_high', placeholder: '25' },
+  { key: 'buffer_critical', labelKey: 'settings.buffer_critical', placeholder: '40' },
 ] as const;
 
 export default function HourlyRatesScreen() {
@@ -103,7 +103,7 @@ export default function HourlyRatesScreen() {
         ))}
 
         <Text style={[styles.sectionTitle, { marginTop: Spacing.four }]}>{t('settings.risk_buffer')}</Text>
-        {RISK_BUFFER_KEYS.map(({ key, labelKey }) => (
+        {RISK_BUFFER_KEYS.map(({ key, labelKey, placeholder }) => (
           <View key={key}>
             <Text style={styles.label}>{t(labelKey)}</Text>
             <TextInput
@@ -111,7 +111,7 @@ export default function HourlyRatesScreen() {
               value={getValue(key)}
               onChangeText={(v) => handleChange(key, v)}
               keyboardType="decimal-pad"
-              placeholder="0"
+              placeholder={placeholder}
             />
           </View>
         ))}
