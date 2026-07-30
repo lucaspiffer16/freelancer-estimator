@@ -1,5 +1,5 @@
-import { useEffect } from 'react';
-import { View, Text, Pressable, ScrollView, Alert } from 'react-native';
+import { useEffect, useState } from 'react';
+import { View, Text, Pressable, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams, useNavigation } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -10,6 +10,7 @@ import { useStyles } from '@/theme';
 import { useProject, useDeleteProject, useDuplicateProject } from '@/db/projects';
 import { useEstimateVersions } from '@/db/estimates';
 import { CURRENCY_SYMBOLS } from '@/types';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 
 export default function ProjectDetailScreen() {
   const { projectId } = useLocalSearchParams<{ projectId: string }>();
@@ -19,6 +20,7 @@ export default function ProjectDetailScreen() {
   const { data: versions } = useEstimateVersions(Number(projectId));
   const deleteProject = useDeleteProject();
   const duplicateProject = useDuplicateProject();
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 
   useEffect(() => {
     if (project?.name) {
@@ -71,17 +73,13 @@ export default function ProjectDetailScreen() {
   const sym = CURRENCY_SYMBOLS[project.currency] ?? '$';
 
   const handleDelete = () => {
-    Alert.alert(t('common.confirm'), t('project.delete_confirm'), [
-      { text: t('common.cancel'), style: 'cancel' },
-      {
-        text: t('common.delete'),
-        style: 'destructive',
-        onPress: async () => {
-          await deleteProject.mutateAsync(Number(projectId));
-          router.back();
-        },
-      },
-    ]);
+    setShowDeleteDialog(true);
+  };
+
+  const handleDeleteConfirm = async () => {
+    setShowDeleteDialog(false);
+    await deleteProject.mutateAsync(Number(projectId));
+    router.back();
   };
 
   const handleDuplicate = async () => {
@@ -131,6 +129,14 @@ export default function ProjectDetailScreen() {
           </Pressable>
         </View>
       </ScrollView>
+
+      <ConfirmDialog
+        visible={showDeleteDialog}
+        title={t('project.delete_title')}
+        message={t('project.delete_confirm')}
+        onConfirm={handleDeleteConfirm}
+        onCancel={() => setShowDeleteDialog(false)}
+      />
     </SafeAreaView>
   );
 }
