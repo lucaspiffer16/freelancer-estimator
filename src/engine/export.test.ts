@@ -1,27 +1,27 @@
 import { formatCSV, formatText, formatHTML, type ExportInput } from './export';
 
-const ptLabels = {
-  reportTitle: 'Freelance Estimator - Relatório de Estimativa',
-  project: 'Projeto',
-  client: 'Cliente',
-  features: 'Funcionalidades',
-  hours: 'Horas',
-  complexity: 'Complexidade',
-  metric: 'Métrica',
-  value: 'Valor',
-  totalHours: 'Horas Totais',
-  bufferHours: 'Horas de Margem',
-  totalWithBuffer: 'Total com Margem',
-  hourlyRate: 'Valor da Hora',
-  baseValue: 'Valor Base',
-  contingency: 'Contingência',
-  recommendedValue: 'Valor Recomendado',
-  effectiveRate: 'Taxa Horária Efetiva',
-  riskLevel: 'Nível de Risco',
-  low: 'Baixo',
-  medium: 'Médio',
-  high: 'Alto',
-  critical: 'Crítico',
+const enLabels = {
+  reportTitle: 'Freelance Estimator - Estimate Report',
+  project: 'Project',
+  client: 'Client',
+  features: 'Features',
+  hours: 'Hours',
+  complexity: 'Complexity',
+  metric: 'Metric',
+  value: 'Value',
+  totalHours: 'Total Hours',
+  bufferHours: 'Buffer Hours',
+  totalWithBuffer: 'Total with Buffer',
+  hourlyRate: 'Hourly Rate',
+  baseValue: 'Base Value',
+  contingency: 'Contingency',
+  recommendedValue: 'Recommended Value',
+  effectiveRate: 'Effective Hourly Rate',
+  riskLevel: 'Risk Level',
+  low: 'Low',
+  medium: 'Medium',
+  high: 'High',
+  critical: 'Critical',
 };
 
 const sample: ExportInput = {
@@ -44,7 +44,7 @@ const sample: ExportInput = {
     risk_level: 'medium',
   },
   currency: 'BRL',
-  labels: ptLabels,
+  labels: enLabels,
 };
 
 describe('formatCSV', () => {
@@ -56,15 +56,15 @@ describe('formatCSV', () => {
 
   it('includes feature rows with translated complexity', () => {
     const csv = formatCSV(sample);
-    expect(csv).toContain('Header,4.0,Baixo');
-    expect(csv).toContain('Integração API,16.0,Alto');
+    expect(csv).toContain('Header,4.0,Low');
+    expect(csv).toContain('Integração API,16.0,High');
   });
 
   it('includes translated metric labels', () => {
     const csv = formatCSV(sample);
-    expect(csv).toContain('Horas Totais');
-    expect(csv).toContain('Valor Recomendado');
-    expect(csv).toContain('Médio');
+    expect(csv).toContain('Total Hours');
+    expect(csv).toContain('Recommended Value');
+    expect(csv).toContain('Medium');
   });
 
   it('skips features with empty name', () => {
@@ -72,7 +72,7 @@ describe('formatCSV', () => {
       ...sample,
       features: [...sample.features, { name: '', hours: 8, complexity: 'medium' as const }],
     });
-    expect(csv).not.toContain(',8.0,Médio');
+    expect(csv).not.toContain(',8.0,Medium');
   });
 
   it('skips features with zero hours', () => {
@@ -104,15 +104,15 @@ describe('formatText', () => {
 
   it('includes features with translated complexity', () => {
     const text = formatText(sample);
-    expect(text).toContain('Header: 4.0h (Baixo)');
-    expect(text).toContain('Integração API: 16.0h (Alto)');
+    expect(text).toContain('Header: 4.0h (Low)');
+    expect(text).toContain('Integração API: 16.0h (High)');
   });
 
   it('includes translated result metrics', () => {
     const text = formatText(sample);
-    expect(text).toContain('Valor Recomendado');
+    expect(text).toContain('Recommended Value');
     expect(text).toContain('R$2530.00');
-    expect(text).toContain('Médio');
+    expect(text).toContain('Medium');
   });
 });
 
@@ -129,8 +129,8 @@ describe('formatHTML', () => {
 
   it('includes translated feature table rows', () => {
     const html = formatHTML(sample);
-    expect(html).toContain('Baixo');
-    expect(html).toContain('Alto');
+    expect(html).toContain('Low');
+    expect(html).toContain('High');
   });
 
   it('includes recommended value', () => {
@@ -155,6 +155,6 @@ describe('formatHTML', () => {
 
   it('uses translated risk level', () => {
     const html = formatHTML(sample);
-    expect(html).toContain('Médio');
+    expect(html).toContain('Medium');
   });
 });
