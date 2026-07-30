@@ -4,7 +4,7 @@
     "slug": "freelancer-estimator",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
+    "icon": "./assets/images/logo-1024.webp",
     "scheme": "freelancerestimator",
     "userInterfaceStyle": "automatic",
     "ios": {

@@ -1,7 +1,8 @@
 import { View, Text, ScrollView, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Image } from 'expo-image';
 import { useTranslation } from 'react-i18next';
-import { Calculator, Globe, GithubLogo, LinkedinLogo } from 'phosphor-react-native';
+import { Globe, GithubLogo, LinkedinLogo } from 'phosphor-react-native';
 import { openBrowserAsync } from 'expo-web-browser';
 
 import { Spacing } from '@/constants/theme';
@@ -21,6 +22,7 @@ export default function AboutScreen() {
     container: { flex: 1, backgroundColor: t.background },
     content: { padding: Spacing.three, paddingBottom: Spacing.six },
     section: { marginBottom: Spacing.five },
+    logo: { width: 96, height: 96, marginTop: Spacing.three },
     appName: { fontSize: 22, fontWeight: '700', color: t.text, marginTop: Spacing.three },
     description: { fontSize: 15, color: t.textSecondary, lineHeight: 22, marginTop: Spacing.two },
     purpose: { fontSize: 15, color: t.textSecondary, lineHeight: 22, marginTop: Spacing.two },
@@ -43,7 +45,7 @@ export default function AboutScreen() {
     <SafeAreaView style={styles.container} edges={['left', 'right', 'bottom']}>
       <ScrollView contentContainerStyle={styles.content}>
         <View style={[styles.section, { alignItems: 'center' }]}>
-          <Calculator size={40} color={theme.primary} />
+          <Image source={require('@/assets/images/logo-256.webp')} style={styles.logo} />
           <Text style={styles.appName}>{t('app.name')}</Text>
           <Text style={styles.description}>{t('settings.app_description')}</Text>
           <Text style={styles.purpose}>{t('settings.app_purpose')}</Text>
