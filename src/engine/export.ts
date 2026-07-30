@@ -1,17 +1,36 @@
 import type { CalculationResult, Complexity } from '@/types';
 
+export interface ExportLabels {
+  reportTitle: string;
+  project: string;
+  client: string;
+  features: string;
+  hours: string;
+  complexity: string;
+  metric: string;
+  value: string;
+  totalHours: string;
+  bufferHours: string;
+  totalWithBuffer: string;
+  hourlyRate: string;
+  baseValue: string;
+  contingency: string;
+  recommendedValue: string;
+  effectiveRate: string;
+  riskLevel: string;
+  low: string;
+  medium: string;
+  high: string;
+  critical: string;
+}
+
 export interface ExportInput {
   projectName: string;
   clientName: string;
   features: Array<{ name: string; hours: number; complexity: Complexity }>;
   result: CalculationResult;
   currency: string;
-  riskFactors: {
-    scope_clarity: number;
-    tech_familiarity: number;
-    deadline_pressure: number;
-    client_relationship: number;
-  };
+  labels: ExportLabels;
 }
 
 function sym(c: string): string {
@@ -19,73 +38,95 @@ function sym(c: string): string {
   return map[c] ?? '$';
 }
 
+function complexityLabel(c: Complexity, labels: ExportLabels): string {
+  const map: Record<Complexity, string> = {
+    low: labels.low,
+    medium: labels.medium,
+    high: labels.high,
+  };
+  return map[c];
+}
+
+function riskLevelLabel(level: string, labels: ExportLabels): string {
+  const map: Record<string, string> = {
+    low: labels.low,
+    medium: labels.medium,
+    high: labels.high,
+    critical: labels.critical,
+  };
+  return map[level] ?? level;
+}
+
 export function formatCSV(input: ExportInput): string {
+  const { labels } = input;
   const s = sym(input.currency);
   const lines: string[] = [];
 
-  lines.push('Freelance Estimator - Relatório de Estimativa');
-  lines.push(`Projeto,${input.projectName}`);
-  lines.push(`Cliente,${input.clientName}`);
+  lines.push(`${labels.reportTitle}`);
+  lines.push(`${labels.project},${input.projectName}`);
+  lines.push(`${labels.client},${input.clientName}`);
   lines.push('');
 
-  lines.push('Funcionalidades,Horas,Complexidade');
+  lines.push(`${labels.features},${labels.hours},${labels.complexity}`);
   for (const f of input.features) {
     if (!f.name.trim() || f.hours <= 0) continue;
-    lines.push(`${f.name},${f.hours.toFixed(1)},${f.complexity}`);
+    lines.push(`${f.name},${f.hours.toFixed(1)},${complexityLabel(f.complexity, labels)}`);
   }
   lines.push('');
 
-  lines.push('Métrica,Valor');
-  lines.push(`Horas Totais,${input.result.total_hours.toFixed(1)}`);
-  lines.push(`Horas de Margem (${input.result.buffer_percent}%),${input.result.buffer_hours.toFixed(1)}`);
-  lines.push(`Total com Margem,${input.result.total_hours_with_buffer.toFixed(1)}`);
-  lines.push(`Valor da Hora,${s}${input.result.hourly_rate.toFixed(2)}`);
-  lines.push(`Valor Base,${s}${input.result.base_value.toFixed(2)}`);
-  lines.push(`Contingência,${s}${input.result.contingency_value.toFixed(2)}`);
-  lines.push(`Valor Recomendado,${s}${input.result.recommended_value.toFixed(2)}`);
-  lines.push(`Taxa Horária Efetiva,${s}${input.result.effective_hourly_rate.toFixed(2)}/h`);
-  lines.push(`Nível de Risco,${input.result.risk_level}`);
+  lines.push(`${labels.metric},${labels.value}`);
+  lines.push(`${labels.totalHours},${input.result.total_hours.toFixed(1)}`);
+  lines.push(`${labels.bufferHours} (${input.result.buffer_percent}%),${input.result.buffer_hours.toFixed(1)}`);
+  lines.push(`${labels.totalWithBuffer},${input.result.total_hours_with_buffer.toFixed(1)}`);
+  lines.push(`${labels.hourlyRate},${s}${input.result.hourly_rate.toFixed(2)}`);
+  lines.push(`${labels.baseValue},${s}${input.result.base_value.toFixed(2)}`);
+  lines.push(`${labels.contingency},${s}${input.result.contingency_value.toFixed(2)}`);
+  lines.push(`${labels.recommendedValue},${s}${input.result.recommended_value.toFixed(2)}`);
+  lines.push(`${labels.effectiveRate},${s}${input.result.effective_hourly_rate.toFixed(2)}/h`);
+  lines.push(`${labels.riskLevel},${riskLevelLabel(input.result.risk_level, labels)}`);
 
   return lines.join('\n');
 }
 
 export function formatText(input: ExportInput): string {
+  const { labels } = input;
   const s = sym(input.currency);
   const lines: string[] = [];
 
-  lines.push('=== FREELANCE ESTIMATOR ===');
-  lines.push(`Projeto: ${input.projectName}`);
-  lines.push(`Cliente: ${input.clientName}`);
+  lines.push(`=== ${labels.reportTitle.toUpperCase()} ===`);
+  lines.push(`${labels.project}: ${input.projectName}`);
+  lines.push(`${labels.client}: ${input.clientName}`);
   lines.push('');
 
-  lines.push('--- Funcionalidades ---');
+  lines.push(`--- ${labels.features} ---`);
   for (const f of input.features) {
     if (!f.name.trim() || f.hours <= 0) continue;
-    lines.push(`  ${f.name}: ${f.hours.toFixed(1)}h (${f.complexity})`);
+    lines.push(`  ${f.name}: ${f.hours.toFixed(1)}h (${complexityLabel(f.complexity, labels)})`);
   }
   lines.push('');
 
-  lines.push('--- Resultado ---');
-  lines.push(`Horas Totais: ${input.result.total_hours.toFixed(1)}h`);
-  lines.push(`Horas de Margem (${input.result.buffer_percent}%): ${input.result.buffer_hours.toFixed(1)}h`);
-  lines.push(`Total com Margem: ${input.result.total_hours_with_buffer.toFixed(1)}h`);
-  lines.push(`Valor da Hora: ${s}${input.result.hourly_rate.toFixed(2)}`);
-  lines.push(`Valor Base: ${s}${input.result.base_value.toFixed(2)}`);
-  lines.push(`Contingência: ${s}${input.result.contingency_value.toFixed(2)}`);
-  lines.push(`Valor Recomendado: ${s}${input.result.recommended_value.toFixed(2)}`);
-  lines.push(`Taxa Horária Efetiva: ${s}${input.result.effective_hourly_rate.toFixed(2)}/h`);
-  lines.push(`Nível de Risco: ${input.result.risk_level}`);
+  lines.push(`--- ${labels.metric} ---`);
+  lines.push(`${labels.totalHours}: ${input.result.total_hours.toFixed(1)}h`);
+  lines.push(`${labels.bufferHours} (${input.result.buffer_percent}%): ${input.result.buffer_hours.toFixed(1)}h`);
+  lines.push(`${labels.totalWithBuffer}: ${input.result.total_hours_with_buffer.toFixed(1)}h`);
+  lines.push(`${labels.hourlyRate}: ${s}${input.result.hourly_rate.toFixed(2)}`);
+  lines.push(`${labels.baseValue}: ${s}${input.result.base_value.toFixed(2)}`);
+  lines.push(`${labels.contingency}: ${s}${input.result.contingency_value.toFixed(2)}`);
+  lines.push(`${labels.recommendedValue}: ${s}${input.result.recommended_value.toFixed(2)}`);
+  lines.push(`${labels.effectiveRate}: ${s}${input.result.effective_hourly_rate.toFixed(2)}/h`);
+  lines.push(`${labels.riskLevel}: ${riskLevelLabel(input.result.risk_level, labels)}`);
 
   return lines.join('\n');
 }
 
 export function formatHTML(input: ExportInput): string {
+  const { labels } = input;
   const s = sym(input.currency);
   const featureRows = input.features
     .filter((f) => f.name.trim() && f.hours > 0)
     .map(
       (f) =>
-        `<tr><td>${escapeHTML(f.name)}</td><td>${f.hours.toFixed(1)}h</td><td>${f.complexity}</td></tr>`
+        `<tr><td>${escapeHTML(f.name)}</td><td>${f.hours.toFixed(1)}h</td><td>${escapeHTML(complexityLabel(f.complexity, labels))}</td></tr>`
     )
     .join('');
 
@@ -111,23 +152,23 @@ export function formatHTML(input: ExportInput): string {
 <h1>${escapeHTML(input.projectName)}</h1>
 <p class="info">${escapeHTML(input.clientName)}</p>
 
-<h2>Funcionalidades</h2>
+<h2>${escapeHTML(labels.features)}</h2>
 <table>
-<tr><th>Nome</th><th>Horas</th><th>Complexidade</th></tr>
+<tr><th>${escapeHTML(labels.features)}</th><th>${escapeHTML(labels.hours)}</th><th>${escapeHTML(labels.complexity)}</th></tr>
 ${featureRows}
 </table>
 
-<h2>Resultado</h2>
+<h2>${escapeHTML(labels.metric)}</h2>
 <table class="result">
-<tr><td>Horas Totais</td><td>${input.result.total_hours.toFixed(1)}h</td></tr>
-<tr><td>Horas de Margem (${input.result.buffer_percent}%)</td><td>${input.result.buffer_hours.toFixed(1)}h</td></tr>
-<tr><td>Total com Margem</td><td>${input.result.total_hours_with_buffer.toFixed(1)}h</td></tr>
-<tr><td>Valor da Hora</td><td>${s}${input.result.hourly_rate.toFixed(2)}</td></tr>
-<tr><td>Valor Base</td><td>${s}${input.result.base_value.toFixed(2)}</td></tr>
-<tr><td>Contingência</td><td>${s}${input.result.contingency_value.toFixed(2)}</td></tr>
-<tr><td style="font-weight:700;font-size:16px">Valor Recomendado</td><td style="font-weight:700;font-size:16px;color:#2563eb">${s}${input.result.recommended_value.toFixed(2)}</td></tr>
-<tr><td>Taxa Horária Efetiva</td><td>${s}${input.result.effective_hourly_rate.toFixed(2)}/h</td></tr>
-<tr><td>Nível de Risco</td><td>${input.result.risk_level}</td></tr>
+<tr><td>${escapeHTML(labels.totalHours)}</td><td>${input.result.total_hours.toFixed(1)}h</td></tr>
+<tr><td>${escapeHTML(labels.bufferHours)} (${input.result.buffer_percent}%)</td><td>${input.result.buffer_hours.toFixed(1)}h</td></tr>
+<tr><td>${escapeHTML(labels.totalWithBuffer)}</td><td>${input.result.total_hours_with_buffer.toFixed(1)}h</td></tr>
+<tr><td>${escapeHTML(labels.hourlyRate)}</td><td>${s}${input.result.hourly_rate.toFixed(2)}</td></tr>
+<tr><td>${escapeHTML(labels.baseValue)}</td><td>${s}${input.result.base_value.toFixed(2)}</td></tr>
+<tr><td>${escapeHTML(labels.contingency)}</td><td>${s}${input.result.contingency_value.toFixed(2)}</td></tr>
+<tr><td style="font-weight:700;font-size:16px">${escapeHTML(labels.recommendedValue)}</td><td style="font-weight:700;font-size:16px;color:#2563eb">${s}${input.result.recommended_value.toFixed(2)}</td></tr>
+<tr><td>${escapeHTML(labels.effectiveRate)}</td><td>${s}${input.result.effective_hourly_rate.toFixed(2)}/h</td></tr>
+<tr><td>${escapeHTML(labels.riskLevel)}</td><td>${escapeHTML(riskLevelLabel(input.result.risk_level, labels))}</td></tr>
 </table>
 </body>
 </html>`;

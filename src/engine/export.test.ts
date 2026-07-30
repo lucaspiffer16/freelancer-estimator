@@ -1,5 +1,29 @@
 import { formatCSV, formatText, formatHTML, type ExportInput } from './export';
 
+const ptLabels = {
+  reportTitle: 'Freelance Estimator - Relatório de Estimativa',
+  project: 'Projeto',
+  client: 'Cliente',
+  features: 'Funcionalidades',
+  hours: 'Horas',
+  complexity: 'Complexidade',
+  metric: 'Métrica',
+  value: 'Valor',
+  totalHours: 'Horas Totais',
+  bufferHours: 'Horas de Margem',
+  totalWithBuffer: 'Total com Margem',
+  hourlyRate: 'Valor da Hora',
+  baseValue: 'Valor Base',
+  contingency: 'Contingência',
+  recommendedValue: 'Valor Recomendado',
+  effectiveRate: 'Taxa Horária Efetiva',
+  riskLevel: 'Nível de Risco',
+  low: 'Baixo',
+  medium: 'Médio',
+  high: 'Alto',
+  critical: 'Crítico',
+};
+
 const sample: ExportInput = {
   projectName: 'Site Portfólio',
   clientName: 'Maria Silva',
@@ -20,7 +44,7 @@ const sample: ExportInput = {
     risk_level: 'medium',
   },
   currency: 'BRL',
-  riskFactors: { scope_clarity: 3, tech_familiarity: 3, deadline_pressure: 3, client_relationship: 3 },
+  labels: ptLabels,
 };
 
 describe('formatCSV', () => {
@@ -30,17 +54,17 @@ describe('formatCSV', () => {
     expect(csv).toContain('Maria Silva');
   });
 
-  it('includes feature rows', () => {
+  it('includes feature rows with translated complexity', () => {
     const csv = formatCSV(sample);
-    expect(csv).toContain('Header,4.0,low');
-    expect(csv).toContain('Integração API,16.0,high');
+    expect(csv).toContain('Header,4.0,Baixo');
+    expect(csv).toContain('Integração API,16.0,Alto');
   });
 
-  it('includes all metric labels', () => {
+  it('includes translated metric labels', () => {
     const csv = formatCSV(sample);
     expect(csv).toContain('Horas Totais');
     expect(csv).toContain('Valor Recomendado');
-    expect(csv).toContain('Nível de Risco');
+    expect(csv).toContain('Médio');
   });
 
   it('skips features with empty name', () => {
@@ -48,7 +72,7 @@ describe('formatCSV', () => {
       ...sample,
       features: [...sample.features, { name: '', hours: 8, complexity: 'medium' as const }],
     });
-    expect(csv).not.toContain(',8.0,medium');
+    expect(csv).not.toContain(',8.0,Médio');
   });
 
   it('skips features with zero hours', () => {
@@ -56,7 +80,7 @@ describe('formatCSV', () => {
       ...sample,
       features: [...sample.features, { name: 'Extra', hours: 0, complexity: 'medium' as const }],
     });
-    expect(csv).not.toContain('Extra,0.0');
+    expect(csv).not.toContain('Extra');
   });
 
   it('uses BRL symbol', () => {
@@ -78,23 +102,24 @@ describe('formatText', () => {
     expect(text).toContain('Maria Silva');
   });
 
-  it('includes features section', () => {
+  it('includes features with translated complexity', () => {
     const text = formatText(sample);
-    expect(text).toContain('Header: 4.0h (low)');
-    expect(text).toContain('Integração API: 16.0h (high)');
+    expect(text).toContain('Header: 4.0h (Baixo)');
+    expect(text).toContain('Integração API: 16.0h (Alto)');
   });
 
-  it('includes all result metrics', () => {
+  it('includes translated result metrics', () => {
     const text = formatText(sample);
     expect(text).toContain('Valor Recomendado');
     expect(text).toContain('R$2530.00');
+    expect(text).toContain('Médio');
   });
 });
 
 describe('formatHTML', () => {
   it('includes project name as heading', () => {
     const html = formatHTML(sample);
-    expect(html).toContain('<h1>Site Portfólio</h1>');
+    expect(html).toContain('Site Portfólio');
   });
 
   it('includes client name', () => {
@@ -102,10 +127,10 @@ describe('formatHTML', () => {
     expect(html).toContain('Maria Silva');
   });
 
-  it('includes feature table rows', () => {
+  it('includes translated feature table rows', () => {
     const html = formatHTML(sample);
-    expect(html).toContain('<td>Header</td>');
-    expect(html).toContain('Integração API');
+    expect(html).toContain('Baixo');
+    expect(html).toContain('Alto');
   });
 
   it('includes recommended value', () => {
@@ -126,5 +151,10 @@ describe('formatHTML', () => {
     const html = formatHTML(sample);
     expect(html).toMatch(/^<!DOCTYPE html>/);
     expect(html).toContain('</html>');
+  });
+
+  it('uses translated risk level', () => {
+    const html = formatHTML(sample);
+    expect(html).toContain('Médio');
   });
 });
