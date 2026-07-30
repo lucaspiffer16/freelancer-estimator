@@ -93,15 +93,16 @@ export default function SettingsScreen() {
           <View key={key}>
             <Text style={styles.label}>{t(labelKey)}</Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              {suffix === '$' && <Text style={{ fontSize: 16, color: '#6B7280' }}>$</Text>}
+              {suffix === '$' && <Text style={{ fontSize: 16, color: theme.textSecondary }}>$</Text>}
               <TextInput
                 style={[styles.input, { flex: 1 }]}
                 value={localValues[key] ?? ''}
                 onChangeText={(v) => setLocalValues((prev) => ({ ...prev, [key]: v }))}
                 onBlur={() => localValues[key] && handleSave(key, localValues[key])}
                 keyboardType="decimal-pad"
+                placeholderTextColor={theme.textSecondary}
               />
-              {suffix === '×' && <Text style={{ fontSize: 16, color: '#6B7280' }}>×</Text>}
+              {suffix === '×' && <Text style={{ fontSize: 16, color: theme.textSecondary }}>×</Text>}
             </View>
           </View>
         ))}
@@ -134,7 +135,7 @@ export default function SettingsScreen() {
           onPress={() => setLanguage(i18n.language === 'pt' ? 'en' : 'pt')}
         >
           <Text style={styles.toggleLabel}>{t('settings.language')}</Text>
-          <Text style={{ fontSize: 16, color: '#3B82F6', fontWeight: '600' }}>
+          <Text style={{ fontSize: 16, color: theme.primary, fontWeight: '600' }}>
             {i18n.language === 'pt' ? t('settings.english') : t('settings.portuguese')}
           </Text>
         </Pressable>

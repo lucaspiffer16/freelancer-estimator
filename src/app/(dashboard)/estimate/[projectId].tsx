@@ -21,6 +21,7 @@ interface FeatureInput {
 export default function EstimateScreen() {
   const { projectId } = useLocalSearchParams<{ projectId: string }>();
   const { t } = useTranslation();
+  const { theme } = useTheme();
   const { data: project } = useProject(Number(projectId));
   const { data: settings } = useSettings();
   const createVersion = useCreateEstimateVersion();
@@ -201,12 +202,14 @@ export default function EstimateScreen() {
               value={feature.name}
               onChangeText={(v) => updateFeature(index, 'name', v)}
               placeholder={t('estimate.feature_name')}
+              placeholderTextColor={theme.textSecondary}
             />
             <TextInput
               style={styles.smallInput}
               value={feature.hours}
               onChangeText={(v) => updateFeature(index, 'hours', v)}
               placeholder="0"
+              placeholderTextColor={theme.textSecondary}
               keyboardType="numeric"
             />
             <View style={styles.picker}>
@@ -222,7 +225,7 @@ export default function EstimateScreen() {
             </View>
             {features.length > 1 && (
               <Pressable onPress={() => removeFeature(index)}>
-                <X color="#EF4444" size={20} />
+                <X color={theme.error} size={20} />
               </Pressable>
             )}
           </View>
@@ -291,7 +294,7 @@ export default function EstimateScreen() {
             </View>
             <View style={styles.resultRow}>
               <Text style={styles.resultLabel}>{t('estimate.recommended_value')}</Text>
-              <Text style={[styles.resultValue, { fontSize: 18, color: '#10B981' }]}>
+              <Text style={[styles.resultValue, { fontSize: 18, color: theme.success }]}>
                 ${result.recommended_value.toFixed(2)}
               </Text>
             </View>

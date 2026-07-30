@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { View, Text, TextInput, Pressable, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { router } from 'expo-router';
+import { router, useNavigation } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { FloppyDisk } from 'phosphor-react-native';
 
@@ -11,6 +11,12 @@ import { useIncrementCategoryUsage, useSearchCategories } from '@/db/categories'
 
 export default function NewProjectScreen() {
   const { t } = useTranslation();
+  const { theme } = useTheme();
+  const navigation = useNavigation();
+
+  useEffect(() => {
+    navigation.setOptions({ title: t('project.create_title') });
+  }, [t, navigation]);
   const [name, setName] = useState('');
   const [clientName, setClientName] = useState('');
   const [category, setCategory] = useState('');
@@ -23,7 +29,6 @@ export default function NewProjectScreen() {
   const styles = useStyles((t) => ({
     container: { flex: 1, backgroundColor: t.background },
     content: { padding: 16, flex: 1 },
-    title: { fontSize: 28, fontWeight: '700', color: t.text, marginBottom: 24 },
     label: { fontSize: 14, fontWeight: '600', color: t.text, marginBottom: 6, marginTop: 16 },
     input: {
       backgroundColor: t.surface,
@@ -67,11 +72,10 @@ export default function NewProjectScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.content}>
-        <Text style={styles.title}>{t('project.create_title')}</Text>
         <Text style={styles.label}>{t('project.name')}</Text>
-        <TextInput style={styles.input} value={name} onChangeText={setName} placeholder="My Project" />
+        <TextInput style={styles.input} value={name} onChangeText={setName} placeholder="My Project" placeholderTextColor={theme.textSecondary} />
         <Text style={styles.label}>{t('project.client_name')}</Text>
-        <TextInput style={styles.input} value={clientName} onChangeText={setClientName} placeholder="Client" />
+        <TextInput style={styles.input} value={clientName} onChangeText={setClientName} placeholder="Client" placeholderTextColor={theme.textSecondary} />
         <Text style={styles.label}>{t('project.category')}</Text>
         <TextInput
           style={styles.input}
@@ -79,9 +83,10 @@ export default function NewProjectScreen() {
           onChangeText={(v) => { setCategory(v); setShowSuggestions(true); }}
           onFocus={() => setShowSuggestions(true)}
           placeholder="web, mobile, design..."
+          placeholderTextColor={theme.textSecondary}
         />
         {showSuggestions && suggestions && suggestions.length > 0 && (
-          <View style={{ borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 8, marginTop: 4 }}>
+          <View style={{ borderWidth: 1, borderColor: theme.border, borderRadius: 8, marginTop: 4 }}>
             {suggestions.map((s) => (
               <Pressable
                 key={s.id}

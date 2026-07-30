@@ -61,6 +61,7 @@ export default function HistoryScreen() {
             value={search}
             onChangeText={setSearch}
             placeholder={t('common.search')}
+            placeholderTextColor={theme.textSecondary}
           />
         </View>
         {isLoading ? (
