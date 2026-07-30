@@ -1,6 +1,7 @@
+import { useCallback } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Plus, Folder, CurrencyDollar, FolderOpen } from 'phosphor-react-native';
 
@@ -12,7 +13,11 @@ import { CURRENCY_SYMBOLS } from '@/types';
 export default function DashboardScreen() {
   const { t } = useTranslation();
   const { theme } = useTheme();
-  const { data: stats, isLoading } = useDashboardStats();
+  const { data: stats, isLoading, refetch } = useDashboardStats();
+
+  useFocusEffect(useCallback(() => {
+    refetch();
+  }, [refetch]));
   const styles = useStyles((t) => ({
     container: { flex: 1, backgroundColor: t.background },
     content: { padding: Spacing.three },
