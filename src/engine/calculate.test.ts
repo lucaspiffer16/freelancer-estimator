@@ -1,4 +1,4 @@
-import { calculateEstimate, assessRisk } from './calculate';
+import { calculateEstimate, assessRisk, resolveBufferForRiskLevel } from './calculate';
 
 describe('calculateEstimate', () => {
   const baseInput = {
@@ -119,5 +119,25 @@ describe('assessRisk', () => {
     const result = assessRisk({ scope_clarity: 5, tech_familiarity: 4, deadline_pressure: 4, client_relationship: 4 });
     expect(result.risk_level).toBe('critical');
     expect(result.overall_risk_score).toBe(17);
+  });
+});
+
+describe('resolveBufferForRiskLevel', () => {
+  const defaults = { low: 5, medium: 15, high: 25, critical: 40 };
+
+  it('returns 5% for low risk', () => {
+    expect(resolveBufferForRiskLevel('low', defaults)).toBe(5);
+  });
+
+  it('returns 15% for medium risk', () => {
+    expect(resolveBufferForRiskLevel('medium', defaults)).toBe(15);
+  });
+
+  it('returns 25% for high risk', () => {
+    expect(resolveBufferForRiskLevel('high', defaults)).toBe(25);
+  });
+
+  it('returns 40% for critical risk', () => {
+    expect(resolveBufferForRiskLevel('critical', defaults)).toBe(40);
   });
 });

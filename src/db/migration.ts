@@ -1,6 +1,6 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-const DB_VERSION = 4;
+const DB_VERSION = 5;
 
 async function columnExists(db: SQLiteDatabase, table: string, column: string): Promise<boolean> {
   const rows = await db.getAllAsync<{ name: string }>(
@@ -124,9 +124,13 @@ export async function migrateDbIfNeeded(db: SQLiteDatabase) {
         ('hourly_rate',           '100'),
         ('buffer_percent',        '20'),
         ('contingency_percent',   '10'),
-        ('risk_low_max',          '3'),
-        ('risk_medium_max',       '6'),
-        ('risk_high_max',         '9'),
+        ('risk_low_max',          '7'),
+        ('risk_medium_max',       '12'),
+        ('risk_high_max',         '16'),
+        ('buffer_low',            '5'),
+        ('buffer_medium',         '15'),
+        ('buffer_high',           '25'),
+        ('buffer_critical',       '40'),
         ('complexity_low_mult',   '0.8'),
         ('complexity_medium_mult','1.0'),
         ('complexity_high_mult',  '1.3');
@@ -139,6 +143,16 @@ export async function migrateDbIfNeeded(db: SQLiteDatabase) {
 
   if (currentVersion === 2 || currentVersion === 3) {
     await addCurrencyColumn(db);
+  }
+
+  if (currentVersion === 4) {
+    await db.execAsync(`
+      INSERT OR IGNORE INTO settings (key, value) VALUES
+        ('buffer_low', '5'),
+        ('buffer_medium', '15'),
+        ('buffer_high', '25'),
+        ('buffer_critical', '40');
+    `);
   }
 
   await db.execAsync(`PRAGMA user_version = ${DB_VERSION}`);

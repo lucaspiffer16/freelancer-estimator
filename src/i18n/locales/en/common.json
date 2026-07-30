@@ -90,7 +90,10 @@
   },
   "settings": {
     "title": "Settings",
+    "pricing_title": "Pricing",
     "hourly_rate": "Hourly Rate",
+    "rate_section": "Hourly Rate",
+    "rate_label": "Rate",
     "complexity": "Complexity Multipliers",
     "low_mult": "Low Multiplier",
     "medium_mult": "Medium Multiplier",

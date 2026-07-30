@@ -90,7 +90,10 @@
   },
   "settings": {
     "title": "Configurações",
+    "pricing_title": "Precificação",
     "hourly_rate": "Valor da Hora",
+    "rate_section": "Valor por hora",
+    "rate_label": "Valor/hora",
     "complexity": "Multiplicadores de Complexidade",
     "low_mult": "Multiplicador Baixo",
     "medium_mult": "Multiplicador Médio",

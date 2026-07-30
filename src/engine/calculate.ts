@@ -33,6 +33,20 @@ export function calculateEstimate(input: CalculationInput, riskLevel?: RiskLevel
   };
 }
 
+export const RISK_BUFFER_DEFAULTS: Record<RiskLevel, number> = {
+  low: 5,
+  medium: 15,
+  high: 25,
+  critical: 40,
+};
+
+export function resolveBufferForRiskLevel(
+  riskLevel: RiskLevel,
+  buffers: Partial<Record<RiskLevel, number>>
+): number {
+  return buffers[riskLevel] ?? RISK_BUFFER_DEFAULTS[riskLevel] ?? RISK_BUFFER_DEFAULTS.medium;
+}
+
 export function assessRisk(input: RiskAssessmentInput): RiskAssessmentResult {
   const overall_risk_score = input.scope_clarity + input.tech_familiarity + input.deadline_pressure + input.client_relationship;
 

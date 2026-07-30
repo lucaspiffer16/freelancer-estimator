@@ -67,7 +67,7 @@ export default function SettingsScreen() {
         <Pressable style={styles.linkRow} onPress={() => router.navigate('/(settings)/hourly-rates')}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two }}>
             <CurrencyCircleDollar color={theme.text} size={20} />
-            <Text style={styles.linkLabel}>{t('settings.hourly_rate')}</Text>
+            <Text style={styles.linkLabel}>{t('settings.pricing_title')}</Text>
           </View>
           <CaretRight color={theme.textSecondary} size={20} />
         </Pressable>

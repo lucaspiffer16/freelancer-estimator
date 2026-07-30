@@ -17,7 +17,7 @@ import {
   useFeatures,
   useRiskResponses,
 } from '@/db/estimates';
-import { calculateEstimate, assessRisk } from '@/engine';
+import { calculateEstimate, assessRisk, resolveBufferForRiskLevel } from '@/engine';
 import type { Complexity } from '@/types';
 import { CURRENCY_SYMBOLS } from '@/types';
 
@@ -224,13 +224,20 @@ export default function EstimateScreen() {
 
     const riskResult = assessRisk(risk);
 
+    const bufferPercent = resolveBufferForRiskLevel(riskResult.risk_level, {
+      low: Number(settings.buffer_low),
+      medium: Number(settings.buffer_medium),
+      high: Number(settings.buffer_high),
+      critical: Number(settings.buffer_critical),
+    });
+
     const calcResult = calculateEstimate({
       features: parsedFeatures,
       hourly_rate: Number(settings.hourly_rate) || 0,
       complexity_low_mult: Number(settings.complexity_low_mult) || 0.8,
       complexity_medium_mult: Number(settings.complexity_medium_mult) || 1.0,
       complexity_high_mult: Number(settings.complexity_high_mult) || 1.3,
-      buffer_percent: Number(settings.buffer_percent) || 20,
+      buffer_percent: bufferPercent,
       contingency_percent: Number(settings.contingency_percent) || 10,
     }, riskResult.risk_level);
 

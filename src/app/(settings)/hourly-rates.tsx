@@ -8,11 +8,21 @@ import { Spacing } from '@/constants/theme';
 import { useStyles, useTheme } from '@/theme';
 import { useSettings, useUpdateSetting } from '@/db/settings';
 
-const SETTING_KEYS = [
-  { key: 'hourly_rate', labelKey: 'settings.hourly_rate' },
+const RATE_KEYS = [
+  { key: 'hourly_rate', labelKey: 'settings.rate_label' },
+] as const;
+
+const COMPLEXITY_KEYS = [
   { key: 'complexity_low_mult', labelKey: 'settings.low_mult' },
   { key: 'complexity_medium_mult', labelKey: 'settings.medium_mult' },
   { key: 'complexity_high_mult', labelKey: 'settings.high_mult' },
+] as const;
+
+const RISK_BUFFER_KEYS = [
+  { key: 'buffer_low', labelKey: 'settings.buffer_low' },
+  { key: 'buffer_medium', labelKey: 'settings.buffer_medium' },
+  { key: 'buffer_high', labelKey: 'settings.buffer_high' },
+  { key: 'buffer_critical', labelKey: 'settings.buffer_critical' },
 ] as const;
 
 export default function HourlyRatesScreen() {
@@ -64,18 +74,22 @@ export default function HourlyRatesScreen() {
   return (
     <SafeAreaView style={styles.container} edges={['left', 'right', 'bottom']}>
       <ScrollView contentContainerStyle={styles.content}>
-        <Text style={styles.sectionTitle}>{t('settings.hourly_rate')}</Text>
-        <Text style={styles.label}>{t('settings.hourly_rate')}</Text>
-        <TextInput
-          style={styles.input}
-          value={getValue('hourly_rate')}
-          onChangeText={(v) => handleChange('hourly_rate', v)}
-          keyboardType="decimal-pad"
-          placeholder="100"
-        />
+        <Text style={styles.sectionTitle}>{t('settings.rate_section')}</Text>
+        {RATE_KEYS.map(({ key, labelKey }) => (
+          <View key={key}>
+            <Text style={styles.label}>{t(labelKey)}</Text>
+            <TextInput
+              style={styles.input}
+              value={getValue(key)}
+              onChangeText={(v) => handleChange(key, v)}
+              keyboardType="decimal-pad"
+              placeholder="100"
+            />
+          </View>
+        ))}
 
         <Text style={[styles.sectionTitle, { marginTop: Spacing.four }]}>{t('settings.complexity')}</Text>
-        {SETTING_KEYS.filter((k) => k.key !== 'hourly_rate').map(({ key, labelKey }) => (
+        {COMPLEXITY_KEYS.map(({ key, labelKey }) => (
           <View key={key}>
             <Text style={styles.label}>{t(labelKey)}</Text>
             <TextInput
@@ -84,6 +98,20 @@ export default function HourlyRatesScreen() {
               onChangeText={(v) => handleChange(key, v)}
               keyboardType="decimal-pad"
               placeholder="0.0"
+            />
+          </View>
+        ))}
+
+        <Text style={[styles.sectionTitle, { marginTop: Spacing.four }]}>{t('settings.risk_buffer')}</Text>
+        {RISK_BUFFER_KEYS.map(({ key, labelKey }) => (
+          <View key={key}>
+            <Text style={styles.label}>{t(labelKey)}</Text>
+            <TextInput
+              style={styles.input}
+              value={getValue(key)}
+              onChangeText={(v) => handleChange(key, v)}
+              keyboardType="decimal-pad"
+              placeholder="0"
             />
           </View>
         ))}

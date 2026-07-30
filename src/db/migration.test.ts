@@ -96,7 +96,7 @@ describe('migrateDbIfNeeded', () => {
     const db = mockDb();
     await migrateDbIfNeeded(db as any);
     expect(db.getTables().projects).toContain('currency');
-    expect(db.getVersion()).toBe(4);
+    expect(db.getVersion()).toBe(5);
   });
 
   it('adds currency column when migrating from version 1', async () => {
@@ -112,7 +112,7 @@ describe('migrateDbIfNeeded', () => {
     )`);
     await migrateDbIfNeeded(db as any);
     expect(db.getTables().projects).toContain('currency');
-    expect(db.getVersion()).toBe(4);
+    expect(db.getVersion()).toBe(5);
   });
 
   it('adds currency column when migrating from version 2', async () => {
@@ -128,7 +128,7 @@ describe('migrateDbIfNeeded', () => {
     )`);
     await migrateDbIfNeeded(db as any);
     expect(db.getTables().projects).toContain('currency');
-    expect(db.getVersion()).toBe(4);
+    expect(db.getVersion()).toBe(5);
   });
 
   it('adds currency column when migrating from version 3', async () => {
@@ -144,7 +144,7 @@ describe('migrateDbIfNeeded', () => {
     )`);
     await migrateDbIfNeeded(db as any);
     expect(db.getTables().projects).toContain('currency');
-    expect(db.getVersion()).toBe(4);
+    expect(db.getVersion()).toBe(5);
   });
 
   it('does not re-run migration when already at version 4', async () => {
@@ -152,7 +152,7 @@ describe('migrateDbIfNeeded', () => {
     (db as any).execAsync('PRAGMA user_version = 4');
     const tablesBefore = { ...db.getTables() };
     await migrateDbIfNeeded(db as any);
-    expect(db.getVersion()).toBe(4);
+    expect(db.getVersion()).toBe(5);
   });
 
   it('skips ALTER TABLE if currency column already exists', async () => {
@@ -169,6 +169,6 @@ describe('migrateDbIfNeeded', () => {
     )`);
     await migrateDbIfNeeded(db as any);
     expect(db.getTables().projects).toContain('currency');
-    expect(db.getVersion()).toBe(4);
+    expect(db.getVersion()).toBe(5);
   });
 });
