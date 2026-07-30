@@ -26,7 +26,7 @@ export function useUpdateSetting() {
 
   return useMutation({
     mutationFn: async ({ key, value }: { key: string; value: string }) => {
-      await db.runAsync('UPDATE settings SET value = ?, updated_at = strftime(\'%s\', \'now\') WHERE key = ?', value, key);
+      await db.runAsync('INSERT OR REPLACE INTO settings (key, value, updated_at) VALUES (?, ?, strftime(\'%s\', \'now\'))', key, value);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['settings'] });

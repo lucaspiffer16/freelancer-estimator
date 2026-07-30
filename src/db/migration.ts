@@ -145,7 +145,7 @@ export async function migrateDbIfNeeded(db: SQLiteDatabase) {
     await addCurrencyColumn(db);
   }
 
-  if (currentVersion === 4) {
+  if (currentVersion >= 1 && currentVersion < DB_VERSION) {
     await db.execAsync(`
       INSERT OR IGNORE INTO settings (key, value) VALUES
         ('buffer_low', '5'),
