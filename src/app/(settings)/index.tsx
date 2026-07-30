@@ -77,6 +77,12 @@ export default function SettingsScreen() {
     { value: 'dark' as const, label: t('settings.dark') },
   ];
 
+  const languageOptions = [
+    { value: 'en' as const, label: t('settings.english') },
+    { value: 'pt' as const, label: t('settings.portuguese') },
+    { value: 'es' as const, label: t('settings.spanish') },
+  ];
+
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.content}>
@@ -122,15 +128,21 @@ export default function SettingsScreen() {
           <Translate color={theme.text} size={20} />
           <Text style={styles.sectionTitle}>{t('settings.language')}</Text>
         </View>
-        <Pressable
-          style={styles.row}
-          onPress={() => setLanguage(i18n.language === 'pt' ? 'en' : 'pt')}
-        >
-          <Text style={styles.rowLabel}>{t('settings.language')}</Text>
-          <Text style={{ fontSize: 16, color: theme.primary, fontWeight: '600' }}>
-            {i18n.language === 'pt' ? t('settings.english') : t('settings.portuguese')}
-          </Text>
-        </Pressable>
+        {languageOptions.map((opt) => {
+          const selected = i18n.language === opt.value;
+          return (
+            <Pressable
+              key={opt.value}
+              style={styles.row}
+              onPress={() => setLanguage(opt.value)}
+            >
+              <Text style={styles.rowLabel}>{opt.label}</Text>
+              <View style={[styles.radioOuter, selected && { borderColor: theme.primary }]}>
+                {selected && <View style={styles.radioInner} />}
+              </View>
+            </Pressable>
+          );
+        })}
 
         <View style={styles.sectionHeader}>
           <Trash color={theme.error} size={20} />
