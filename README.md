@@ -1,56 +1,83 @@
-# Welcome to your Expo app 👋
+# Freelance Estimator
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Offline-first tool for freelancers to estimate effort, risk, and pricing for projects.
 
-## Get started
+Built with [Expo](https://expo.dev) (v57), React Native, TypeScript, and SQLite.
 
-1. Install dependencies
+## Features
 
-   ```bash
-   npm install
-   ```
+- **Dashboard** — General statistics, recent projects, average ticket
+- **Project Registration** — Name, client, category per project
+- **Estimate Engine** — Automatic hours calculation, risk assessment, pricing
+- **Risk Analysis** — Based on scope clarity, technology familiarity, deadline pressure, and client relationship
+- **History** — List, view, edit, delete, duplicate past estimates
+- **Settings** — Configurable hourly rate, percentages, multipliers, buffers
+- **Offline-first** — All data stored locally with SQLite
+- **i18n** — Internationalization support
 
-2. Start the app
+## Tech Stack
 
-   ```bash
-   npx expo start
-   ```
+| Layer | Technology |
+|---|---|
+| Framework | Expo 57 + Expo Router |
+| Language | TypeScript ~6.0 |
+| UI | React Native, `@expo/ui`, `phosphor-react-native` |
+| Persistence | SQLite (`expo-sqlite`) |
+| State / Data | TanStack React Query, TanStack React Form |
+| Validation | Zod |
+| i18n | i18next, react-i18next |
+| Testing | Jest, `@testing-library/react-native` |
+| Linting | ESLint (expo-config) |
+| Platforms | Android, iOS, Web |
 
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Getting Started
 
 ```bash
-npm run reset-project
+npm install
+npx expo start
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Open the app in Expo Go, an Android emulator, or iOS simulator.
 
-### Other setup steps
+## Scripts
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+| Command | Description |
+|---|---|
+| `npm start` | Start Expo dev server |
+| `npm run android` | Start on Android |
+| `npm run ios` | Start on iOS |
+| `npm run web` | Start on Web |
+| `npm test` | Run tests |
+| `npm run test:watch` | Run tests in watch mode |
+| `npm run lint` | Run ESLint |
+| `npm run typecheck` | Run TypeScript type checking |
 
-## Learn more
+## Project Structure
 
-To learn more about developing your project with Expo, look at the following resources:
+```
+freelancer-estimator/
+├── app/          # Expo Router screens
+├── src/
+│   ├── components/   # Reusable UI components
+│   ├── constants/    # Theme tokens, spacing
+│   ├── db/           # SQLite schema and queries
+│   ├── engine/       # Estimate calculation engine
+│   ├── hooks/        # Custom React hooks
+│   ├── i18n/         # Internationalization
+│   ├── theme/        # Theme configuration
+│   ├── types/        # TypeScript types
+│   └── test/         # Test utilities
+└── docs/
+    ├── adr/          # Architecture Decision Records
+    └── agents/       # Agent documentation
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Documentation
 
-## Join the community
+- [PRD](../../PRD.md) — Product Requirements Document
+- [SDD](../../SDD.md) — Software Design Document
+- [CONTEXT.md](../../CONTEXT.md) — Domain glossary and conventions
 
-Join our community of developers creating universal apps.
+## License
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+See [LICENSE](LICENSE).
