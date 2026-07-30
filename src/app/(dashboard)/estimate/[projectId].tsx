@@ -1,8 +1,9 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { View, Text, TextInput, Pressable, ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams, useNavigation } from 'expo-router';
 import { useTranslation } from 'react-i18next';
+import { Calculator, PlusCircle, FloppyDisk, X } from 'phosphor-react-native';
 
 import { useStyles, useTheme } from '@/theme';
 import { useProject } from '@/db/projects';
@@ -24,6 +25,14 @@ export default function EstimateScreen() {
   const { data: settings } = useSettings();
   const createVersion = useCreateEstimateVersion();
   const saveFeatures = useSaveFeatures();
+
+  const navigation = useNavigation();
+
+  useEffect(() => {
+    if (project?.name) {
+      navigation.setOptions({ title: project.name });
+    }
+  }, [project?.name, navigation]);
 
   const [features, setFeatures] = useState<FeatureInput[]>([
     { name: '', hours: '', complexity: 'medium' },
@@ -184,10 +193,6 @@ export default function EstimateScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.content}>
-        <Text style={styles.title}>
-          {project?.name ?? t('estimate.title')}
-        </Text>
-
         <Text style={styles.sectionTitle}>{t('estimate.features')}</Text>
         {features.map((feature, index) => (
           <View key={index} style={styles.row}>
@@ -217,13 +222,16 @@ export default function EstimateScreen() {
             </View>
             {features.length > 1 && (
               <Pressable onPress={() => removeFeature(index)}>
-                <Text style={{ color: '#EF4444', fontSize: 20 }}>×</Text>
+                <X color="#EF4444" size={20} />
               </Pressable>
             )}
           </View>
         ))}
         <Pressable style={styles.addButton} onPress={addFeature}>
-          <Text style={styles.addButtonText}>+ {t('estimate.add_feature')}</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+            <PlusCircle color={styles.addButtonText.color} size={18} />
+            <Text style={styles.addButtonText}>{t('estimate.add_feature')}</Text>
+          </View>
         </Pressable>
 
         <Text style={styles.sectionTitle}>{t('risk.title')}</Text>
@@ -247,9 +255,12 @@ export default function EstimateScreen() {
         ))}
 
         <Pressable style={styles.calcButton} onPress={handleCalculate}>
-          <Text style={styles.calcButtonText}>
-            {result ? t('estimate.recalculate') : t('estimate.calculate')}
-          </Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <Calculator color="#FFFFFF" size={20} />
+            <Text style={styles.calcButtonText}>
+              {result ? t('estimate.recalculate') : t('estimate.calculate')}
+            </Text>
+          </View>
         </Pressable>
 
         {result && (
@@ -294,7 +305,10 @@ export default function EstimateScreen() {
             </View>
 
             <Pressable style={styles.saveButton} onPress={handleSave}>
-              <Text style={styles.saveButtonText}>{t('estimate.save_estimate')}</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <FloppyDisk color="#FFFFFF" size={20} />
+                <Text style={styles.saveButtonText}>{t('estimate.save_estimate')}</Text>
+              </View>
             </Pressable>
           </View>
         )}

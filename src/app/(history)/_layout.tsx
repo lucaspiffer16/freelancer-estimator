@@ -1,10 +1,13 @@
 import { Stack } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 
 export default function HistoryLayout() {
+  const { t } = useTranslation();
+
   return (
     <Stack>
-      <Stack.Screen name="index" options={{ title: 'History', headerShown: false }} />
-      <Stack.Screen name="[projectId]" options={{ title: 'Project Detail', headerShown: false }} />
+      <Stack.Screen name="index" options={{ title: t('history.title'), headerShown: false }} />
+      <Stack.Screen name="[projectId]" />
     </Stack>
   );
 }

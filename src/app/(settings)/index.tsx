@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { View, Text, TextInput, Pressable, ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
+import { Sun, Translate } from 'phosphor-react-native';
 
 import { useTheme, useStyles } from '@/theme';
 import { useSettings, useUpdateSetting } from '@/db/settings';
@@ -16,7 +17,7 @@ const SETTING_KEYS = [
 
 export default function SettingsScreen() {
   const { t, i18n } = useTranslation();
-  const { isDark, setMode, mode } = useTheme();
+  const { isDark, setMode, mode, theme } = useTheme();
   const { data: settings, isLoading } = useSettings();
   const updateSetting = useUpdateSetting();
   const [localValues, setLocalValues] = useState<Record<string, string>>({});
@@ -24,7 +25,8 @@ export default function SettingsScreen() {
     container: { flex: 1, backgroundColor: t.background },
     content: { padding: 16, paddingBottom: 40 },
     title: { fontSize: 28, fontWeight: '700', color: t.text, marginBottom: 24 },
-    sectionTitle: { fontSize: 18, fontWeight: '600', color: t.text, marginTop: 24, marginBottom: 12 },
+    sectionTitle: { fontSize: 18, fontWeight: '600', color: t.text },
+    sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 24, marginBottom: 12 },
     label: { fontSize: 14, fontWeight: '500', color: t.text, marginBottom: 6, marginTop: 12 },
     input: {
       backgroundColor: t.surface,
@@ -84,7 +86,9 @@ export default function SettingsScreen() {
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={styles.title}>{t('settings.title')}</Text>
 
-        <Text style={styles.sectionTitle}>{t('settings.hourly_rate')}</Text>
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>{t('settings.hourly_rate')}</Text>
+        </View>
         {SETTING_KEYS.map(({ key, labelKey, suffix }) => (
           <View key={key}>
             <Text style={styles.label}>{t(labelKey)}</Text>
@@ -102,7 +106,10 @@ export default function SettingsScreen() {
           </View>
         ))}
 
-        <Text style={styles.sectionTitle}>{t('settings.theme')}</Text>
+        <View style={styles.sectionHeader}>
+          <Sun color={theme.text} size={20} />
+          <Text style={styles.sectionTitle}>{t('settings.theme')}</Text>
+        </View>
         {themeOptions.map((opt) => (
           <Pressable
             key={opt.value}
@@ -118,7 +125,10 @@ export default function SettingsScreen() {
           </Pressable>
         ))}
 
-        <Text style={styles.sectionTitle}>{t('settings.language')}</Text>
+        <View style={styles.sectionHeader}>
+          <Translate color={theme.text} size={20} />
+          <Text style={styles.sectionTitle}>{t('settings.language')}</Text>
+        </View>
         <Pressable
           style={styles.toggleRow}
           onPress={() => setLanguage(i18n.language === 'pt' ? 'en' : 'pt')}

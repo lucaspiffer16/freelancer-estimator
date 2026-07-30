@@ -1,19 +1,28 @@
+import { useEffect } from 'react';
 import { View, Text, Pressable, ScrollView, Alert, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams, useNavigation } from 'expo-router';
 import { useTranslation } from 'react-i18next';
+import { PencilSimpleLine, Copy, TrashSimple } from 'phosphor-react-native';
 
-import { useStyles } from '@/theme';
+import { useStyles, useTheme } from '@/theme';
 import { useProject, useDeleteProject, useDuplicateProject } from '@/db/projects';
 import { useEstimateVersions } from '@/db/estimates';
 
 export default function ProjectDetailScreen() {
   const { projectId } = useLocalSearchParams<{ projectId: string }>();
   const { t } = useTranslation();
+  const navigation = useNavigation();
   const { data: project, isLoading: projectLoading } = useProject(Number(projectId));
   const { data: versions } = useEstimateVersions(Number(projectId));
   const deleteProject = useDeleteProject();
   const duplicateProject = useDuplicateProject();
+
+  useEffect(() => {
+    if (project?.name) {
+      navigation.setOptions({ title: project.name });
+    }
+  }, [project?.name, navigation]);
   const styles = useStyles((t) => ({
     container: { flex: 1, backgroundColor: t.background },
     content: { padding: 16 },
@@ -37,6 +46,9 @@ export default function ProjectDetailScreen() {
       paddingVertical: 12,
       borderRadius: 10,
       alignItems: 'center',
+      flexDirection: 'row',
+      justifyContent: 'center',
+      gap: 6,
     },
     editButton: { backgroundColor: '#3B82F6' },
     duplicateButton: { backgroundColor: '#8B5CF6' },
@@ -96,18 +108,21 @@ export default function ProjectDetailScreen() {
             style={[styles.actionButton, styles.editButton]}
             onPress={() => router.navigate(`/estimate/${projectId}`)}
           >
+            <PencilSimpleLine color="#FFFFFF" size={18} />
             <Text style={styles.actionText}>{t('common.edit')}</Text>
           </Pressable>
           <Pressable
             style={[styles.actionButton, styles.duplicateButton]}
             onPress={handleDuplicate}
           >
+            <Copy color="#FFFFFF" size={18} />
             <Text style={styles.actionText}>{t('common.duplicate')}</Text>
           </Pressable>
           <Pressable
             style={[styles.actionButton, styles.deleteButton]}
             onPress={handleDelete}
           >
+            <TrashSimple color="#FFFFFF" size={18} />
             <Text style={styles.actionText}>{t('common.delete')}</Text>
           </Pressable>
         </View>

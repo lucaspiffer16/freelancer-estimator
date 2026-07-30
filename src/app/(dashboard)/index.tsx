@@ -2,13 +2,14 @@ import { View, Text, FlatList, Pressable, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
+import { Plus, Folder, CurrencyDollar, FolderOpen } from 'phosphor-react-native';
 
 import { useTheme, useStyles } from '@/theme';
 import { useDashboardStats } from '@/db/dashboard';
 
 export default function DashboardScreen() {
   const { t } = useTranslation();
-  const { isDark } = useTheme();
+  const { theme } = useTheme();
   const { data: stats, isLoading } = useDashboardStats();
   const styles = useStyles((t) => ({
     container: { flex: 1, backgroundColor: t.background },
@@ -37,30 +38,36 @@ export default function DashboardScreen() {
     projectName: { fontSize: 16, color: t.text, fontWeight: '500' },
     projectValue: { fontSize: 16, color: t.primary, fontWeight: '600' },
     emptyText: { fontSize: 14, color: t.textSecondary, textAlign: 'center', marginTop: 40 },
-    newButton: {
+    fab: {
+      position: 'absolute',
+      right: 16,
+      bottom: 16,
+      width: 56,
+      height: 56,
+      borderRadius: 28,
       backgroundColor: t.primary,
-      paddingVertical: 12,
-      paddingHorizontal: 24,
-      borderRadius: 12,
       alignItems: 'center',
-      marginBottom: 24,
+      justifyContent: 'center',
+      elevation: 6,
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 3 },
+      shadowOpacity: 0.25,
+      shadowRadius: 6,
     },
-    newButtonText: { color: t.primaryText, fontSize: 16, fontWeight: '600' },
   }));
 
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.content}>
+      <View style={[styles.content, { flex: 1 }]}>
         <Text style={styles.title}>{t('dashboard.title')}</Text>
-        <Pressable style={styles.newButton} onPress={() => router.navigate('/new-project')}>
-          <Text style={styles.newButtonText}>{t('dashboard.new_project')}</Text>
-        </Pressable>
         <View style={styles.statsRow}>
           <View style={styles.statCard}>
+            <Folder color={theme.primary} size={24} />
             <Text style={styles.statValue}>{stats?.project_count ?? '-'}</Text>
             <Text style={styles.statLabel}>{t('dashboard.project_count')}</Text>
           </View>
           <View style={styles.statCard}>
+            <CurrencyDollar color={theme.primary} size={24} />
             <Text style={styles.statValue}>
               {stats?.average_ticket ? `$${Math.round(stats.average_ticket)}` : '-'}
             </Text>
@@ -77,7 +84,10 @@ export default function DashboardScreen() {
               style={styles.projectRow}
               onPress={() => router.navigate(`/(history)/${project.id}`)}
             >
-              <Text style={styles.projectName}>{project.name}</Text>
+              <FolderOpen color={theme.textSecondary} size={20} />
+              <View style={{ flex: 1, marginLeft: 12 }}>
+                <Text style={styles.projectName}>{project.name}</Text>
+              </View>
               <Text style={styles.projectValue}>${Math.round(project.recommended_value)}</Text>
             </Pressable>
           ))
@@ -85,6 +95,9 @@ export default function DashboardScreen() {
           <Text style={styles.emptyText}>{t('dashboard.no_projects')}</Text>
         )}
       </View>
+      <Pressable style={styles.fab} onPress={() => router.navigate('/new-project')}>
+        <Plus color="#FFFFFF" size={28} />
+      </Pressable>
     </SafeAreaView>
   );
 }

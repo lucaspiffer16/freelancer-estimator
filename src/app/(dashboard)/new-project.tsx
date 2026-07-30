@@ -3,8 +3,9 @@ import { View, Text, TextInput, Pressable, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
+import { FloppyDisk } from 'phosphor-react-native';
 
-import { useStyles } from '@/theme';
+import { useStyles, useTheme } from '@/theme';
 import { useCreateProject } from '@/db/projects';
 import { useIncrementCategoryUsage, useSearchCategories } from '@/db/categories';
 
@@ -97,7 +98,10 @@ export default function NewProjectScreen() {
           onPress={handleSave}
           disabled={!name.trim() || createProject.isPending}
         >
-          <Text style={styles.saveButtonText}>{t('common.save')}</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <FloppyDisk color="#FFFFFF" size={20} />
+            <Text style={styles.saveButtonText}>{t('common.save')}</Text>
+          </View>
         </Pressable>
       </View>
     </SafeAreaView>

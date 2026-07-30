@@ -2,6 +2,8 @@ import { useEffect } from 'react';
 import { Tabs } from 'expo-router';
 import { SQLiteProvider } from 'expo-sqlite';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
+import { House, ClockCounterClockwise, GearSix } from 'phosphor-react-native';
 
 import { ThemeProvider, useTheme } from '@/theme';
 import { migrateDbIfNeeded } from '@/db';
@@ -18,6 +20,8 @@ const queryClient = new QueryClient({
 
 function TabNavigator() {
   const { theme } = useTheme();
+  const { t } = useTranslation();
+  const iconSize = 24;
 
   return (
     <Tabs
@@ -28,9 +32,27 @@ function TabNavigator() {
         tabBarInactiveTintColor: theme.textSecondary,
       }}
     >
-      <Tabs.Screen name="(dashboard)" options={{ title: 'Dashboard' }} />
-      <Tabs.Screen name="(history)" options={{ title: 'History' }} />
-      <Tabs.Screen name="(settings)" options={{ title: 'Settings' }} />
+      <Tabs.Screen
+        name="(dashboard)"
+        options={{
+          title: t('dashboard.title'),
+          tabBarIcon: ({ color }) => <House color={color as string} size={iconSize} />,
+        }}
+      />
+      <Tabs.Screen
+        name="(history)"
+        options={{
+          title: t('history.title'),
+          tabBarIcon: ({ color }) => <ClockCounterClockwise color={color as string} size={iconSize} />,
+        }}
+      />
+      <Tabs.Screen
+        name="(settings)"
+        options={{
+          title: t('settings.title'),
+          tabBarIcon: ({ color }) => <GearSix color={color as string} size={iconSize} />,
+        }}
+      />
     </Tabs>
   );
 }
