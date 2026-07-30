@@ -157,3 +157,17 @@ export async function migrateDbIfNeeded(db: SQLiteDatabase) {
 
   await db.execAsync(`PRAGMA user_version = ${DB_VERSION}`);
 }
+
+export async function resetDatabase(db: SQLiteDatabase) {
+  await db.execAsync('PRAGMA foreign_keys = OFF;');
+  await db.execAsync('DROP TABLE IF EXISTS risk_factor_responses;');
+  await db.execAsync('DROP TABLE IF EXISTS estimate_features;');
+  await db.execAsync('DROP TABLE IF EXISTS estimate_versions;');
+  await db.execAsync('DROP TABLE IF EXISTS projects;');
+  await db.execAsync('DROP TABLE IF EXISTS categories;');
+  await db.execAsync('DROP TABLE IF EXISTS settings;');
+  await db.execAsync('PRAGMA foreign_keys = ON;');
+
+  await db.execAsync('PRAGMA user_version = 0');
+  await migrateDbIfNeeded(db);
+}

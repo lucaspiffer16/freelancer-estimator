@@ -1,1 +1,1 @@
-export { migrateDbIfNeeded } from './migration';
+export { migrateDbIfNeeded, resetDatabase } from './migration';

@@ -110,6 +110,10 @@
     "light": "Claro",
     "dark": "Escuro",
     "portuguese": "Português",
-    "english": "English"
+    "english": "English",
+    "reset_data": "Restaurar Dados",
+    "reset_confirm_title": "Restaurar banco de dados?",
+    "reset_confirm_message": "Todos os projetos, estimativas e configurações serão perdidos. Esta ação não pode ser desfeita.",
+    "reset_confirm_button": "Restaurar"
   }
 }

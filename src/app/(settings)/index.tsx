@@ -1,16 +1,34 @@
-import { View, Text, Pressable, ScrollView } from 'react-native';
+import { useState } from 'react';
+import { View, Text, Pressable, ScrollView, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
+import { useSQLiteContext } from 'expo-sqlite';
+import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Sun, Translate, CurrencyCircleDollar, CaretRight } from 'phosphor-react-native';
+import { Sun, Translate, CurrencyCircleDollar, CaretRight, Trash } from 'phosphor-react-native';
 
 import { Spacing } from '@/constants/theme';
 import { useTheme, useStyles } from '@/theme';
 import { setLanguage } from '@/i18n';
+import { resetDatabase } from '@/db';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 
 export default function SettingsScreen() {
   const { t, i18n } = useTranslation();
   const { setMode, mode, theme } = useTheme();
+  const db = useSQLiteContext();
+  const queryClient = useQueryClient();
+  const [showResetDialog, setShowResetDialog] = useState(false);
+
+  const handleReset = async () => {
+    try {
+      await resetDatabase(db);
+      queryClient.clear();
+      router.replace('/(dashboard)');
+    } catch {
+      Alert.alert(t('common.error'), t('common.error'));
+    }
+  };
 
   const styles = useStyles((t) => ({
     container: { flex: 1, backgroundColor: t.background },
@@ -105,7 +123,24 @@ export default function SettingsScreen() {
             {i18n.language === 'pt' ? t('settings.english') : t('settings.portuguese')}
           </Text>
         </Pressable>
+
+        <View style={styles.sectionHeader}>
+          <Trash color={theme.error} size={20} />
+          <Text style={[styles.sectionTitle, { color: theme.error }]}>{t('settings.reset_data')}</Text>
+        </View>
+        <Pressable style={styles.row} onPress={() => setShowResetDialog(true)}>
+          <Text style={[styles.rowLabel, { color: theme.error }]}>{t('settings.reset_data')}</Text>
+        </Pressable>
       </ScrollView>
+
+      <ConfirmDialog
+        visible={showResetDialog}
+        title={t('settings.reset_confirm_title')}
+        message={t('settings.reset_confirm_message')}
+        confirmLabel={t('settings.reset_confirm_button')}
+        onConfirm={handleReset}
+        onCancel={() => setShowResetDialog(false)}
+      />
     </SafeAreaView>
   );
 }
