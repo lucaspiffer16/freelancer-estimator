@@ -324,9 +324,13 @@ export default function EstimateScreen() {
     const input = buildExportInput();
     const html = formatHTML(input);
     const { uri } = await Print.printToFileAsync({ html });
-    const file = new File(uri);
+    const fileName = `estimativa-${(project?.name ?? 'export').replace(/\s+/g, '_')}.pdf`;
+    const source = new File(uri);
+    const dest = new File(Paths.cache, fileName);
+    dest.create({ overwrite: true });
+    await source.copy(dest);
     if (await Sharing.isAvailableAsync()) {
-      await Sharing.shareAsync(file.contentUri ?? file.uri, { mimeType: 'application/pdf' });
+      await Sharing.shareAsync(dest.contentUri ?? dest.uri, { mimeType: 'application/pdf' });
     }
   };
 
