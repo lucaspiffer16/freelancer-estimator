@@ -1,7 +1,7 @@
 import { View, Text, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { User, Globe, GithubLogo, LinkedinLogo, type IconProps } from 'phosphor-react-native';
+import { Calculator, Globe, GithubLogo, LinkedinLogo } from 'phosphor-react-native';
 
 import { Spacing } from '@/constants/theme';
 import { useStyles, useTheme } from '@/theme';
@@ -20,9 +20,13 @@ export default function AboutScreen() {
   const styles = useStyles((t) => ({
     container: { flex: 1, backgroundColor: t.background },
     content: { padding: Spacing.three, paddingBottom: Spacing.six },
-    sectionTitle: { fontSize: 18, fontWeight: '600', color: t.text, marginBottom: Spacing.three, marginTop: Spacing.four },
-    name: { fontSize: 24, fontWeight: '700', color: t.text, textAlign: 'center' as const, marginTop: Spacing.two },
-    subtitle: { fontSize: 14, color: t.textSecondary, textAlign: 'center' as const, marginTop: Spacing.half },
+    section: { marginBottom: Spacing.five },
+    appName: { fontSize: 22, fontWeight: '700', color: t.text, marginTop: Spacing.three },
+    description: { fontSize: 15, color: t.textSecondary, lineHeight: 22, marginTop: Spacing.two },
+    purpose: { fontSize: 15, color: t.textSecondary, lineHeight: 22, marginTop: Spacing.two },
+    divider: { height: 1, backgroundColor: t.border, marginVertical: Spacing.four },
+    madeBy: { fontSize: 15, color: t.textSecondary, marginBottom: Spacing.three },
+    name: { fontSize: 20, fontWeight: '600', color: t.text, marginBottom: Spacing.four },
     linkRow: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -31,29 +35,35 @@ export default function AboutScreen() {
       borderBottomWidth: 1,
       borderBottomColor: t.border,
     },
-    linkText: { fontSize: 16, color: t.primary, textDecorationLine: 'underline' as const, flex: 1 },
+    linkText: { fontSize: 16, color: t.primary, flex: 1 },
     linkIcon: { width: 24, alignItems: 'center' as const },
   }));
 
   return (
     <SafeAreaView style={styles.container} edges={['left', 'right', 'bottom']}>
       <ScrollView contentContainerStyle={styles.content}>
-        <View style={{ alignItems: 'center', marginTop: Spacing.four }}>
-          <User size={48} color={theme.primary} />
-          <Text style={styles.name}>Lucas Piffer</Text>
-          <Text style={styles.subtitle}>{t('settings.developer')}</Text>
+        <View style={[styles.section, { alignItems: 'center' }]}>
+          <Calculator size={40} color={theme.primary} />
+          <Text style={styles.appName}>{t('app.name')}</Text>
+          <Text style={styles.description}>{t('settings.app_description')}</Text>
+          <Text style={styles.purpose}>{t('settings.app_purpose')}</Text>
         </View>
 
-        <Text style={styles.sectionTitle}>{t('settings.about_title')}</Text>
+        <View style={styles.divider} />
 
-        {LINKS.map(({ href, Icon, labelKey }) => (
-          <ExternalLink key={href} href={href} style={styles.linkRow}>
-            <View style={styles.linkIcon}>
-              <Icon size={20} color={theme.primary} />
-            </View>
-            <Text style={styles.linkText}>{t(labelKey)}</Text>
-          </ExternalLink>
-        ))}
+        <View>
+          <Text style={styles.madeBy}>{t('settings.made_by')}</Text>
+          <Text style={styles.name}>Lucas Piffer</Text>
+
+          {LINKS.map(({ href, Icon, labelKey }) => (
+            <ExternalLink key={href} href={href} style={styles.linkRow}>
+              <View style={styles.linkIcon}>
+                <Icon size={20} color={theme.primary} />
+              </View>
+              <Text style={styles.linkText}>{t(labelKey)}</Text>
+            </ExternalLink>
+          ))}
+        </View>
       </ScrollView>
     </SafeAreaView>
   );

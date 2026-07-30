@@ -118,7 +118,9 @@
     "reset_confirm_message": "All projects, estimates, and settings will be lost. This action cannot be undone.",
     "reset_confirm_button": "Reset",
     "about_title": "About",
-    "developer": "Developer",
+    "app_description": "Offline-first tool to help freelancers estimate effort, risk, and pricing of projects.",
+    "app_purpose": "The goal is to reduce budgeting errors, standardize estimates, and maintain a local history for future reference.",
+    "made_by": "Made by",
     "portfolio": "Portfolio",
     "github": "GitHub",
     "linkedin": "LinkedIn"

@@ -118,7 +118,9 @@
     "reset_confirm_message": "Todos os projetos, estimativas e configurações serão perdidos. Esta ação não pode ser desfeita.",
     "reset_confirm_button": "Restaurar",
     "about_title": "Sobre",
-    "developer": "Desenvolvedor",
+    "app_description": "Ferramenta offline-first para auxiliar freelancers na estimativa de esforço, risco e precificação de projetos.",
+    "app_purpose": "O objetivo é reduzir erros de orçamento, padronizar estimativas e manter um histórico local para consultas futuras.",
+    "made_by": "Feito por",
     "portfolio": "Portfólio",
     "github": "GitHub",
     "linkedin": "LinkedIn"
