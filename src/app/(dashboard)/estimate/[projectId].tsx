@@ -67,10 +67,14 @@ export default function EstimateScreen() {
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     if (dataLoaded.current) return;
-    const ready = (existingFeatures && existingFeatures.length > 0) || existingRisk;
-    if (!ready) return;
+    if (existingFeatures === undefined || existingRisk === undefined) return;
+
+    const hasFeatures = existingFeatures && existingFeatures.length > 0;
+    const hasRisk = existingRisk != null;
+    if (!hasFeatures && !hasRisk) return;
+
     dataLoaded.current = true;
-    if (existingFeatures && existingFeatures.length > 0) {
+    if (hasFeatures) {
       setFeatures(
         existingFeatures.map((f) => ({
           name: f.name,
@@ -79,7 +83,7 @@ export default function EstimateScreen() {
         }))
       );
     }
-    if (existingRisk) {
+    if (hasRisk) {
       setRisk({
         scope_clarity: existingRisk.scope_clarity,
         tech_familiarity: existingRisk.tech_familiarity,
